@@ -124,8 +124,10 @@ export const gameConfig = {
     rain: { bounceFactor: 0.8, perfectWindowMs: 50, dropsPerSecond: 28 },
     // Speed-Wolke: Perfect-Absprung gibt kurz Extra-Tempo (nicht mit Flow kombiniert: es gilt das Grössere)
     speed: { boostFactor: 1.4, boostMs: 1500, speedLines: 16 },
-    // Eis: Anlaufen und Bremsen nur zu diesem Anteil (ohne Cloudultra)
-    ice: { grip: 0.2 },
+    // Eis ohne Cloudultra (Grip): kaum Halt. Anlaufen und Bremsen nur zu grip, Cloudi rutscht
+    // mindestens mit slideMin px/s weiter, Absprung nur mit slipJump × Tempo (kein Perfect,
+    // kein Flow-Bonus, kein Dash in der Luft). So kommt man nur mit Grip über Eis.
+    ice: { grip: 0.05, slideMin: 170, slipJump: 0.6 },
     // Zerfallende Wolke: wackelt, fällt weg, kommt wieder
     crumble: { shakeMs: 450, fallMs: 700, respawnMs: 2600, fallGravity: 1400 },
   },
@@ -268,7 +270,9 @@ export const gameConfig = {
   },
 
   // Blitzeinschlag: Warnung (roter Zielpunkt), dann senkrechter Blitz
-  bolt: { warnMs: 950, strikeMs: 230, halfWidth: 20, defaultPeriodMs: 2600 },
+  // reach: Der Blitz wirkt nur so hoch über seiner Wolke, und nie über eine Wolke darüber hinaus
+  // (er beginnt underCloud px unter deren Oberkante). Oben zeigt eine kleine Gewitterwolke den Ursprung.
+  bolt: { warnMs: 950, strikeMs: 230, halfWidth: 20, defaultPeriodMs: 2600, reach: 330, underCloud: 30 },
 
   // Gewitterwolke (Hindernis). Kollisionsflächen bewusst etwas kleiner als die Grafik.
   hazard: {

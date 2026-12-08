@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { gameConfig } from '../config/gameConfig.js';
-import { evaluateJump } from '../systems/TimingSystem.js';
+import { evaluateJump, RATING } from '../systems/TimingSystem.js';
 import { airStep, slamStep } from '../systems/JumpPhysics.js';
 import { nimbusOrigin } from '../systems/animations.js';
 
@@ -9,6 +9,7 @@ const SH = gameConfig.shoes;
 const NO_WIND = { vx: 0, ay: 0 };
 const PH = gameConfig.physics;
 const SL = gameConfig.slam;
+const ICE = gameConfig.cloud.ice;
 
 // Nimbus. Die Bewegung wird hier selbst gerechnet (Laufen mit Anlauf und Bremsen,
 // variable Schwerkraft beim Halten, einseitige Wolken mit Einfedern). Der Arcade-Body
@@ -127,8 +128,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     else this.bufferUntil = now + P.jumpBufferMs;
   }
 
+  /** Auf Eis ohne Grip-Schuh (Cloudultra): kein Halt */
+  slipping(cloud = this.ground) {
+    return cloud?.type === 'ice' && this.shoe !== 'ultra';
+  }
+
   jump(now) {
     const cloud = this.ground || this.lastCloud;
+    const slip = this.slipping(cloud);
     const ms = now - this.landedAt;
     const overrides = { ...(cloud?.timingOverrides || {}) };
     // Cloudmonster: grösseres Perfect-Fenster und stärkerer Perfect-Sprung
@@ -142,7 +149,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       result.superJump = true;
     }
     if (monster && result.rating === 'perfect') result.multiplier *= SH.monster.perfectBoost;
-    const bounce = cloud ? cloud.bounceFactor : 1;
+    // Eis ohne Grip: die Füsse rutschen weg, nur ein schwacher Absprung ohne Bonus
+    if (slip) {
+      result.rating = RATING.NORMAL;
+      result.multiplier = gameConfig.timing.normalMultiplier;
+      result.superJump = false;
+      result.slip = true;
+      this.airDashUsed = true;
+    }
+    const bounce = (cloud ? cloud.bounceFactor : 1) * (slip ? ICE.slipJump : 1);
     this.vy = P.jumpVelocity * result.multiplier * bounce;
     if (this.ground) this.ground.release(now, result.rating);
     this.ground = null;
@@ -182,6 +197,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
     this.wasDashing = dashing;
     if (!dashing) this.runStep(dt);
+    // Eis ohne Grip: Cloudi rutscht immer weiter und kann nicht anhalten
+    if (this.ground && !dashing && this.slipping()) {
+      const s = Math.sign(this.vx) || this.facing;
+      if (Math.abs(this.vx) < ICE.slideMin) this.vx = s * ICE.slideMin;
+    }
     // Sturzflug: Vorwärtstempo gedrosselt
     if (this.slamming && !this.ground) {
       const cap = this.speed * SL.horizontalFactor;
@@ -237,7 +257,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.ground) accel = dir === 0 ? P.decelGround : Math.sign(this.vx) === -dir ? P.turnGround : P.accelGround;
     else accel = dir === 0 ? P.decelAir : P.accelAir;
     // Eis: rutschig, ausser mit Cloudultra (Grip)
-    if (this.ground?.type === 'ice' && this.shoe !== 'ultra') accel *= gameConfig.cloud.ice.grip;
+    if (this.slipping()) accel *= ICE.grip;
     // Speed-Boost: in der Luft bleibt der Schwung bis zur Landung
     if (this.keepMomentum && !this.ground && Math.abs(this.vx) > this.speed && Math.sign(this.vx) === dir) return;
     const diff = target - this.vx;

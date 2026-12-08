@@ -320,6 +320,10 @@ export class GameScene extends Phaser.Scene {
       this.fx.good(p);
       AudioManager.sfx('sfx_good', { volume: 0.8 });
       AudioManager.sfx('sfx_jump', { volume: 0.6, rate: 1.1 });
+    } else if (result.slip) {
+      // Eis ohne Grip: kein richtiger Absprung
+      this.fx.popup(p, de.hud.slip, '#3EF0FF', 0.8);
+      AudioManager.sfx('sfx_jump', { volume: 0.5, rate: 0.8 });
     } else {
       AudioManager.sfx('sfx_jump', { volume: 0.7 });
     }

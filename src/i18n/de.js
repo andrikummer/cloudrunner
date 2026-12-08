@@ -71,7 +71,8 @@ export const de = {
     thunder: 'Gewitterwolken nicht berühren! Im Flow-Modus bist du immun.',
     wind: 'Fliegende Blätter kündigen Wind an. Aufwind trägt dich nach oben.',
     ghost: 'Der Pace-Ghost läuft die Zielzeit. Sei vor ihm im Ziel!',
-    ice: 'Eiswolken sind rutschig. Mit Cloudultra (Grip) hast du Halt.',
+    ice: 'Eis! Ohne Grip rutschst du weg und springst kaum ab. Drücke Q für Cloudultra (Grip).',
+    iceTouch: 'Eis! Ohne Grip rutschst du weg und springst kaum ab. Tippe auf den Schuh: Cloudultra (Grip).',
     bolt: 'Roter Zielpunkt: Gleich schlägt der Blitz ein. Ausweichen!',
     crumble: 'Rissige Wolken zerfallen kurz nach der Landung. Nicht stehen bleiben!',
     collapse: 'Unter dir zerfällt die Welt. Klettere weiter nach oben, sonst holt sie dich ein!',
@@ -134,6 +135,7 @@ export const de = {
     collapse: 'Die Welt zerfällt!',
     collapsed: 'Vom Zerfall erwischt',
     go: 'Los!',
+    slip: 'Kein Halt!',
   },
 
   pause: {

@@ -226,6 +226,41 @@ describe('Neue Hindernisse (R4)', () => {
     }
   });
 
+  it('Blitze wirken nur über ihrer eigenen Wolke, nicht weiter oben', () => {
+    const bodyH = cfg.player.body.height;
+    for (const def of [level2, level3]) {
+      const lvl = buildLevel(def);
+      for (const b of lvl.bolts) {
+        expect(b.top, `Blitz bei ${b.x}`).toBeLessThan(b.y - 100);
+        expect(b.top).toBeGreaterThanOrEqual(b.y - cfg.bolt.reach);
+        // Wer auf einer anderen Wolke steht, ist ausserhalb des Blitzes
+        for (const c of lvl.clouds) {
+          const box = cloudBox(c);
+          if (c.y === b.y || box.right < b.x - cfg.bolt.halfWidth || box.left > b.x + cfg.bolt.halfWidth) continue;
+          const inside = c.y > b.top && c.y - bodyH < b.y + 4;
+          expect(inside, `Level ${def.level}: Wolke auf Höhe ${c.y} im Blitz bei ${b.x}/${b.y}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('Eis: ohne Grip-Schuh kommt man von keiner Eiswolke weiter', () => {
+    let iceClouds = 0;
+    for (const def of [level1, level2, level3]) {
+      const lvl = buildLevel(def);
+      lvl.clouds.forEach((c, i) => {
+        const next = lvl.clouds[i + 1];
+        if (c.type !== 'ice' || !next) return;
+        iceClouds++;
+        const { speed, env } = jumpEnv(lvl, c);
+        // Ohne Grip: schwacher Absprung, kein Perfect/Good, kein Dash
+        const j = easiestJumpDir(cloudBox(c), cloudBox(next), speed, cfg, { ...env, bounce: cfg.cloud.ice.slipJump ** 2, dash: false });
+        expect(!j || ['goodHold', 'perfectHold'].includes(j.option.name), `Level ${def.level}, Wolke ${i}: ${j?.option.name}`).toBe(true);
+      });
+    }
+    expect(iceClouds).toBeGreaterThan(0);
+  });
+
   it('Eis, zerfallende und bewegte Wolken kommen vor', () => {
     const all = [level1, level2, level3].flatMap((d) => buildLevel(d).clouds);
     expect(all.some((c) => c.type === 'ice')).toBe(true);

@@ -324,3 +324,12 @@ Laut Auftrag sollen die finalen Grafiken von mir stammen.
 - **Geprüft:** 86 Tests grün, Build läuft, im Browser Bild 5 und der Start von Level 1 mit dem neuen Stand.
 - **Offen:** Vor der nächsten Arbeit in diesem Ordner zuerst `git pull`, damit es nicht wieder zwei Stände gibt.
 
+
+**Nachtrag 08.12.2026, Nachmittag: Blitze nur in ihrem Abschnitt, Eis nur mit Grip**
+
+- **Meine Anweisung:** Die Blitze in Level 2 wirkten über die ganze Karte. Sie sollen nur dort treffen, wo sie angezeigt werden, weiter oben nicht mehr. Auf Eis soll nur der Grip-Schuh (Cloudultra) gut halten. Mit den anderen Schuhen rutscht man weg, so dass man nur mit Grip weiterkommt.
+- **Ursache Blitze:** Seit dem Umbau zum Turm reichte die Trefferzone eines Blitzes vom oberen Bildrand bis zu seiner Wolke. Wer weiter oben über derselben Stelle lief, wurde ebenfalls getroffen.
+- **Umsetzung Blitze (Claude Code):** Jeder Blitz hat jetzt eine Obergrenze `top` (`buildLevel.js`): höchstens `bolt.reach` (330 px) über seiner Wolke und immer unter der nächsten Wolke darüber (`bolt.underCloud`). Gezeichnet wird der Blitz nur in diesem Band, oben sitzt eine kleine Gewitterwolke, die beim Warnen und beim Einschlag gelb leuchtet. Trefferprüfung und Warnstriche gelten nur im Band.
+- **Umsetzung Eis (Claude Code):** Werte in `gameConfig.cloud.ice`. Ohne Cloudultra: Anlaufen und Bremsen nur mit 5 % der normalen Kraft (`grip`), Cloudi rutscht immer mit mindestens 170 px/s weiter (`slideMin`) und kann nicht anhalten. Der Absprung zählt nur als normaler Sprung (kein Perfect, keine Super-Federung, kein Dash in der Luft) und hat nur 60 % des Tempos (`slipJump`). Im Spiel erscheint «Kein Halt!». Mit Cloudultra bleibt Cloudi auf Eis stehen und springt normal. Hinweistext zum Eis angepasst.
+- **Tests:** Zwei neue Tests: Blitze treffen nur über ihrer eigenen Wolke (keine andere Wolke liegt im Band) und von keiner Eiswolke kommt man ohne Grip weiter. 88 Tests grün, Build läuft. Im Browser geprüft: Blitz endet an der kleinen Gewitterwolke, auf Eis rutscht Cloudi mit Cloudmonster weiter (170 px/s) und springt nur halb so hoch, mit Cloudultra steht Cloudi still und springt Perfect. Cloudultra liegt in Level 2 im ersten Abschnitt, also vor dem ersten Eis.
+- **Offen:** Selbst spielen: Ist das Rutschen zu hart oder zu weich? Stellschrauben `cloud.ice` und `bolt.reach`.

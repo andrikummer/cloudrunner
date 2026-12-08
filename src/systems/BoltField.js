@@ -6,8 +6,9 @@ const UI = gameConfig.ui;
 
 // Blitzeinschläge an festen Stellen im festen Takt (jeder Lauf gleich, also lernbar):
 // erst ein blinkender roter Zielpunkt auf der Wolke, dann ein senkrechter Blitz von oben.
+// Der Blitz wirkt nur im Band von top (kleine Gewitterwolke) bis zur Wolke, nicht weiter oben.
 // Grafiken: bolt_strike (senkrecht kachelbar) und bolt_marker (Zielpunkt), austauschbar.
-// defs: [{ x, y (Wolkenoberkante), periodMs, phaseMs }]
+// defs: [{ x, y (Wolkenoberkante), top (Ursprung, siehe buildLevel), periodMs, phaseMs }]
 export class BoltField {
   constructor(scene, defs) {
     this.scene = scene;
@@ -41,8 +42,9 @@ export class BoltField {
     for (const d of this.defs) {
       d.marker.setVisible(false);
       d.strikeImg.setVisible(false);
-      if (d.x < view.x - 100 || d.x > view.right + 100) continue;
+      if (d.x < view.x - 100 || d.x > view.right + 100 || d.top > view.bottom + 60 || d.y < view.y - 60) continue;
       const s = this.state(d, now);
+      this.drawSource(d, s);
       if (s.warn) {
         this.drawWarning(d, s.warnP, now);
         // Warnton einmal pro Einschlag, leiser je weiter weg
@@ -59,9 +61,10 @@ export class BoltField {
         if (!this.scene.fx.reduced) cam.flash(90, 255, 250, 210, false);
         this.scene.fx.particles.explode(this.scene.fx.count(14), d.x, d.y);
       }
-      this.drawBolt(d, view.y - 20, s.cycle);
+      this.drawBolt(d, d.top, s.cycle);
+      // Treffer nur im Band zwischen Gewitterwolke und Wolke (Füsse unter top, Kopf über der Wolke)
       const body = gameConfig.player.body;
-      if (canHit && Math.abs(player.x - d.x) < B.halfWidth + body.width / 2 && player.y > view.y && player.y - body.height < d.y + 4) hit = true;
+      if (canHit && Math.abs(player.x - d.x) < B.halfWidth + body.width / 2 && player.y > d.top && player.y - body.height < d.y + 4) hit = true;
     }
     return hit;
   }
@@ -73,7 +76,17 @@ export class BoltField {
     d.marker.setVisible(true).setAlpha(blink ? 1 : 0.45);
     // gestrichelte Linie nach oben: hier schlägt es ein
     g.fillStyle(0xff3355, 0.35 + 0.45 * p);
-    for (let y = d.y - 60; y > d.y - 720; y -= 26) g.fillRect(d.x - 3, y - 12, 6, 12);
+    for (let y = d.y - 60; y > d.top + 12; y -= 26) g.fillRect(d.x - 3, y - 12, 6, 12);
+  }
+
+  /** Kleine Gewitterwolke am oberen Ende des Blitzes: zeigt, wie weit er reicht */
+  drawSource(d, s) {
+    const g = this.g;
+    const lit = s.strike ? 0.9 : s.warn ? 0.35 + 0.4 * s.warnP : 0;
+    g.fillStyle(0x251c44, 0.92);
+    g.fillEllipse(d.x - 26, d.top, 54, 26).fillEllipse(d.x + 26, d.top, 54, 26).fillEllipse(d.x, d.top - 10, 62, 32);
+    g.fillStyle(0x463a72, 0.9).fillEllipse(d.x - 8, d.top - 16, 34, 12);
+    if (lit > 0) g.fillStyle(UI.perfectColor, lit).fillEllipse(d.x, d.top + 4, 40, 10);
   }
 
   /** Blitz als gekachelte Grafik von oben bis zur Wolke, pro Einschlag anders versetzt */

@@ -207,6 +207,15 @@ export function buildLevel(def, cfg = gameConfig, library = flightLibrary) {
   // Höhe von der Startwolke bis zum Ziel (Fortschritt, Meter)
   level.height = level.startY - level.finish.y;
   level.track = ghostTrack(level, cfg);
+  // Blitze wirken nur im Band über ihrer Wolke: höchstens bolt.reach hoch und nie in eine Wolke darüber
+  for (const b of level.bolts) {
+    let top = b.y - cfg.bolt.reach;
+    for (const c of level.clouds) {
+      const box = cloudBox(c, cfg);
+      if (c.y < b.y - 1 && box.left < b.x + cfg.bolt.halfWidth && box.right > b.x - cfg.bolt.halfWidth) top = Math.max(top, c.y + cfg.bolt.underCloud);
+    }
+    b.top = top;
+  }
   return level;
 }
 
