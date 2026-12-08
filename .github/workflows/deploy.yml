@@ -43,8 +43,8 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
-          # Fehlt das Secret, den Schlüssel von Hostpoint direkt abfragen
-          if ! grep -q "$SSH_HOST" ~/.ssh/known_hosts; then ssh-keyscan "$SSH_HOST" >> ~/.ssh/known_hosts; fi
+          # Schlüssel von Hostpoint zusätzlich direkt abfragen (falls das Secret fehlt oder unvollständig ist)
+          ssh-keyscan -t ed25519,rsa,ecdsa "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
           if [ ! -s ~/.ssh/deploy_key ] || ! grep -q "PRIVATE KEY" ~/.ssh/deploy_key; then
             echo "::error::Secret SSH_PRIVATE_KEY fehlt oder ist ungültig"; exit 1
           fi
