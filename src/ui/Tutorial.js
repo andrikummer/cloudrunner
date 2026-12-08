@@ -63,7 +63,7 @@ export class Tutorial {
 
   update(player, flow, now) {
     for (const item of this.items) {
-      if (item.state !== 'pending' || item.manual || player.x < item.x) continue;
+      if (item.state !== 'pending' || item.manual || player.y > item.y + 2) continue;
       // Flow-Hinweis erst, wenn die Leiste voll ist
       if (item.id === 'flow' && !flow.full) continue;
       this.show(item);

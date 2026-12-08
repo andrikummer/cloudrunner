@@ -4,8 +4,9 @@ import { Cloud } from '../objects/Cloud.js';
 // Verwaltet alle Wolken eines Levels. Nur Wolken im Kamerabereich sind aktiv,
 // die Objekte werden pro Textur in einem Pool wiederverwendet.
 
-const SPAWN_AHEAD = 500;
-const DESPAWN_BEHIND = 300;
+// Rand um die Kamera, in dem Wolken schon aktiv sind (x und y)
+const MARGIN_X = 500;
+const MARGIN_Y = 500;
 
 export class CloudField {
   constructor(scene, defs) {
@@ -36,13 +37,16 @@ export class CloudField {
     this.pool.get(key).push(cloud);
   }
 
-  /** Aktiviert Wolken im Bereich [viewLeft, viewRight] und aktualisiert sie */
-  update(now, viewLeft, viewRight) {
-    const from = viewLeft - DESPAWN_BEHIND;
-    const to = viewRight + SPAWN_AHEAD;
+  /** Aktiviert Wolken im Kamerabereich view (Rechteck mit x, y, right, bottom) und aktualisiert sie */
+  update(now, view) {
+    const from = view.x - MARGIN_X;
+    const to = view.right + MARGIN_X;
+    const top = view.y - MARGIN_Y;
+    const bottom = view.bottom + MARGIN_Y;
+    const near = (left, right, y) => right >= from && left <= to && y >= top && y <= bottom;
     for (let i = this.active.length - 1; i >= 0; i--) {
       const c = this.active[i];
-      if (c.right < from || c.left > to) {
+      if (!near(c.left, c.right, c.def.y)) {
         this.release(c);
         this.active.splice(i, 1);
       }
@@ -50,7 +54,8 @@ export class CloudField {
     for (const def of this.defs) {
       if (def.x > to) break;
       const w = gameConfig.cloud.sizes[def.size];
-      if (def.x + w < from || this.byDef.has(def)) continue;
+      const range = def.move ? def.move.range : 0;
+      if (!near(def.x - range, def.x + w + range, def.y) || this.byDef.has(def)) continue;
       const c = this.obtain(def);
       this.byDef.set(def, c);
       this.active.push(c);
@@ -60,10 +65,10 @@ export class CloudField {
     }
   }
 
-  /** Sturmwolken ab x wiederherstellen (Neustart am Checkpoint) */
-  resetStorms(fromX) {
+  /** Sturmwolken ab Höhe fromY aufwärts wiederherstellen (Neustart am Checkpoint) */
+  resetStorms(fromY) {
     for (const def of this.defs) {
-      if (def.type !== 'storm' || def.x + gameConfig.cloud.sizes[def.size] < fromX) continue;
+      if (def.type !== 'storm' || def.y > fromY + 1) continue;
       def.stormLandedAt = undefined;
       def.dissolved = false;
     }
@@ -72,18 +77,6 @@ export class CloudField {
       def.crumbleAt = undefined;
       def.dissolved = false;
     }
-  }
-
-  /** Unterer Weltrand an Position x: tiefste Wolke in der Nähe plus Abstand */
-  killY(x) {
-    const { killMargin, killLookaround } = gameConfig.camera;
-    let lowest = -Infinity;
-    for (const def of this.defs) {
-      if (def.x > x + killLookaround) break;
-      if (def.x + gameConfig.cloud.sizes[def.size] < x - killLookaround) continue;
-      lowest = Math.max(lowest, def.y + (def.move?.axis === 'y' ? def.move.range : 0));
-    }
-    return (lowest === -Infinity ? 0 : lowest) + killMargin;
   }
 
   get endX() {

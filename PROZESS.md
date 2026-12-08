@@ -264,3 +264,31 @@ Laut Auftrag sollen die finalen Grafiken von mir stammen.
 - Secret `SSH_PRIVATE_KEY` von mir eingetragen. Der Hostpoint-Schlüssel wird im Workflow selbst abgefragt, `SSH_KNOWN_HOSTS` ist optional.
 - Probleme: Der erste Upload scheiterte, weil das Secret fehlte, danach an der Prüfung des Hostpoint-Schlüssels. Gelöst durch die Abfrage im Workflow.
 - Claude kann direkt ins Repository pushen. Vor eigener Arbeit lokal `git pull` ausführen.
+
+## Sitzung 08.12.2026 (Teil 3): Turm nach oben, Zerfall von unten, Super-Federung
+
+**Meine Anweisung:** Noch schwieriger. Die Level sollen von unten nach oben führen, mal nach links, mal nach rechts. Die Welt bricht von unten zusammen statt von links. Der Flow-Modus braucht einen grösseren Nutzen. Entscheide auf Rückfrage: Zickzack-Turm, Super-Federung im Flow, bestehende Elemente anpassen statt weglassen.
+
+**Umsetzung (Claude):**
+- Neuer Level-Aufbau: Jedes Level ist ein Turm aus Abschnitten (`src/levels/flights.js`). Ein Abschnitt führt schräg nach oben, der nächste kehrt die Richtung um. Level 1: 35 Wolken, ca. 400 m hoch; Level 2: 49 Wolken, ca. 630 m; Level 3: 51 Wolken, ca. 630 m. Die alten Chunks (`chunks.js`) sind entfernt.
+- Zerfall von unten: Die Front steigt mit 70, 85 bzw. 100 px/s und bleibt höchstens rund 500 px unter der Wolke, auf der Nimbus zuletzt stand. Im Stand bleiben ca. 7, 6 und 5 Sekunden. Warnung mit roten Rändern unten.
+- Flow: Super-Federung. Jeder Absprung zählt als Perfect und federt zusätzlich 22 % stärker (über 400 px statt rund 200 px). Dauer 6 statt 5 Sekunden, Ansage «Super-Federung!».
+- Angepasst: Dash in der Luft schräg nach oben (Dash-Lücken in Level 3), Seitenwind und Aufwind wirken nur im Höhenband ihres Abschnitts, Pace-Ghost klettert die Bahn durch den Turm (Zielzeit 80 s), Kamera mittig mit Blick nach oben, Sturz zu tief = Leben verloren, Meter und Fortschritt nach Höhe, Punkte pro Höhenmeter 5.
+- Cloud-Elemente schweben aussen neben der letzten Wolke eines Abschnitts; der nächste Abschnitt beginnt weit innen, damit sie nur mit Perfect von ihrer Wolke erreichbar sind.
+
+**Probleme und Lösungen:**
+
+| Problem | Lösung |
+|---|---|
+| Die Sprungberechnung kannte nur Sprünge nach rechts mit vollem Tempo | Sprünge werden gespiegelt gerechnet, zusätzlich mit halbem Tempo und aus dem Stand (senkrecht auf die Wolke darüber) |
+| Windzonen galten über die ganze Höhe und störten andere Abschnitte | Höhenband pro Zone, Aufwind hat Vorrang |
+| Aufwind oder hohe Sprünge zogen die Zerfall-Front mit, danach war sie direkt unter Nimbus | Front richtet sich nach der Wolke, auf der Nimbus zuletzt stand |
+| Startwolke falsch gewählt (Wolken nach x sortiert) | Start immer auf der ersten Wolke des Levels |
+| Gewitterwolken überlappten Wolken des nächsten Abschnitts | Neu platziert, Test prüft es |
+
+**Tests:** Neue Level-Tests (jede Wolke ohne Perfect erreichbar, Zickzack, Elemente nur mit Perfect, Dash-Lücken nur mit Dash, Ghost-Bahn), Zerfall-Tests. Zusätzlich ein Testbot im Browser: Level 1 durchgespielt in 56 s ohne Lebensverlust. In Level 2 und 3 scheitert der Bot an Eis und zerfallenden Wolken, weil er nicht so schnell reagiert wie ein Mensch.
+
+**Offene Punkte (neu):**
+- Selbst spielen: Schwierigkeit von Level 2 und 3, Tempo des Zerfalls (`gameConfig.collapse`), Zielzeit des Pace-Ghosts (`ghost.targetTimeS`).
+- Sterngrenzen an die neuen Punkte anpassen, sobald echte Ergebnisse vorliegen.
+- GDD und Prozessdokumentation auf den Turm umschreiben.

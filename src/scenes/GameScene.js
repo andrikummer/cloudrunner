@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { gameConfig } from '../config/gameConfig.js';
 import { de } from '../i18n/de.js';
-import { buildLevel, speedAt } from '../levels/buildLevel.js';
+import { buildLevel, heightProgress, speedAt } from '../levels/buildLevel.js';
 import { Checkpoint } from '../objects/Checkpoint.js';
 import { Finish } from '../objects/Finish.js';
 import { Hazard } from '../objects/Hazard.js';
@@ -84,7 +84,7 @@ export class GameScene extends Phaser.Scene {
     this.bolts = new BoltField(this, lvl.bolts);
     this.wind = new WindSystem(this, lvl.wind);
     this.windOut = { vx: 0, ay: 0 };
-    this.collapse = new CollapseFront(this, this.levelNum, lvl.startX);
+    this.collapse = new CollapseFront(this, this.levelNum, lvl.startY);
     this.collapse.onStart = () => this.onCollapseStart();
     this.baseSpeed = lvl.speed;
     this.immuneFxAt = -Infinity;
@@ -100,7 +100,7 @@ export class GameScene extends Phaser.Scene {
       .setDepth(-1);
     this.clouds.onDissolve = (c) => this.onDissolve(c);
     this.finishArch = new Finish(this, lvl.finish);
-    this.marks = lvl.checkpoints.map((cp) => ({ at: (cp.x - lvl.startX) / lvl.length, reached: false }));
+    this.marks = lvl.checkpoints.map((cp) => ({ at: heightProgress(lvl, cp.y), reached: false }));
 
     this.controls = new InputController(this);
     this.ring = new TimingRing(this, this.levelNum);
@@ -109,14 +109,15 @@ export class GameScene extends Phaser.Scene {
     this.score = new ScoreTracker(CFG.score);
 
     // Start auf der ersten Wolke
-    const first = this.clouds.defs[0];
+    const first = lvl.clouds[0];
     this.respawnPoint = { x: lvl.startX, def: first };
     const cam = this.cameras.main;
     cam.scrollX = lvl.startX - width * CAM.screenX;
     this.lookAhead = 0;
     cam.scrollY = first.y - height * CAM.groundScreenY;
     this.cameraGroundY = first.y;
-    this.clouds.update(this.now, cam.scrollX, cam.scrollX + width);
+    this.lastGroundY = first.y;
+    this.clouds.update(this.now, this.view());
     this.player = new Player(this, lvl.startX, first.y);
     this.player.speed = lvl.speed;
     this.player.placeOn(this.clouds.byDef.get(first), lvl.startX);
@@ -159,11 +160,18 @@ export class GameScene extends Phaser.Scene {
   /** Ende der Startphase */
   go() {
     this.state = 'run';
-    this.baseSpeed = speedAt(this.lvl, this.player.x);
+    this.baseSpeed = speedAt(this.lvl, this.player.y);
     this.ghost?.start();
     this.collapse.arm(this.now);
     this.hud?.showBanner(de.hud.go);
     AudioManager.sfx('sfx_checkpoint', { volume: 0.6, rate: 1.3 });
+  }
+
+  /** Sichtbarer Weltausschnitt (auch direkt nach dem Setzen der Kamera gültig) */
+  view() {
+    const cam = this.cameras.main;
+    const { width, height } = this.scale;
+    return { x: cam.scrollX, y: cam.scrollY, right: cam.scrollX + width, bottom: cam.scrollY + height };
   }
 
   setupDebug() {
@@ -192,8 +200,8 @@ export class GameScene extends Phaser.Scene {
       lives: this.lives,
       maxLives: CFG.lives,
       score: this.score.score,
-      meters: Math.max(0, Math.floor((this.player.x - lvl.startX) / CFG.pxPerMeter)),
-      progress: Phaser.Math.Clamp((this.player.x - lvl.startX) / lvl.length, 0, 1),
+      meters: Math.max(0, Math.floor((lvl.startY - this.player.y) / CFG.pxPerMeter)),
+      progress: heightProgress(lvl, this.player.y),
       flow: this.flow.value,
       flowFull: this.flow.full,
       flowActive: this.flow.active,
@@ -203,8 +211,8 @@ export class GameScene extends Phaser.Scene {
       shoe: this.player.shoe,
       shoeCount: this.ownedShoes().length,
       dashCharge: this.player.dashCharge(this.now),
-      collapseProgress: this.collapse.started ? Phaser.Math.Clamp((this.collapse.x - lvl.startX) / lvl.length, 0, 1) : undefined,
-      collapseDanger: this.state === 'run' ? this.collapse.danger(this.player.x) : 0,
+      collapseProgress: this.collapse.started ? heightProgress(lvl, this.collapse.y) : undefined,
+      collapseDanger: this.state === 'run' ? this.collapse.danger(this.player.y) : 0,
     };
   }
 
@@ -357,7 +365,7 @@ export class GameScene extends Phaser.Scene {
   updateHazards(now, cam, running) {
     const view = cam.worldView;
     for (const h of this.hazards) {
-      const visible = h.x > view.x - 300 && h.x < view.right + 300;
+      const visible = h.x > view.x - 300 && h.x < view.right + 300 && h.y > view.y - 300 && h.y < view.bottom + 300;
       h.setVisible(visible);
       if (!visible) continue;
       if (h.update(now)) AudioManager.sfx('sfx_thunder', { volume: CFG.hazard.thunderVolume });
@@ -418,8 +426,7 @@ export class GameScene extends Phaser.Scene {
   reachCheckpoint(cp) {
     cp.reach();
     this.marks[cp.index].reached = true;
-    const def = this.clouds.defs.find((d) => cp.def.x >= d.x && cp.def.x <= d.x + CFG.cloud.sizes[d.size]);
-    this.respawnPoint = { x: cp.def.x, def };
+    this.respawnPoint = { x: cp.def.x, def: cp.def.cloud };
     AudioManager.sfx('sfx_checkpoint');
     this.hud?.showBanner(de.hud.checkpoint);
   }
@@ -427,6 +434,7 @@ export class GameScene extends Phaser.Scene {
   tryFlow() {
     if (!this.flow.activate(this.now)) return;
     this.flowFx.start();
+    this.hud?.showBanner(de.hud.superJump);
     this.tutorial?.onFlow();
   }
 
@@ -478,16 +486,17 @@ export class GameScene extends Phaser.Scene {
     cam.scrollX = x - width * CAM.screenX;
     this.lookAhead = 0;
     cam.scrollY = def.y - height * CAM.groundScreenY;
-    this.clouds.update(this.now, cam.scrollX, cam.scrollX + width);
-    this.clouds.resetStorms(x);
-    this.clouds.update(this.now, cam.scrollX, cam.scrollX + width);
+    this.clouds.update(this.now, this.view());
+    this.clouds.resetStorms(def.y);
+    this.clouds.update(this.now, this.view());
     this.player.placeOn(this.clouds.byDef.get(def), x);
     this.player.hurt(this.now);
-    this.baseSpeed = speedAt(this.lvl, x);
+    this.baseSpeed = speedAt(this.lvl, def.y);
     this.player.speed = this.baseSpeed;
     this.wind.reset();
-    this.collapse.reset(x);
+    this.collapse.reset(def.y);
     this.cameraGroundY = def.y;
+    this.lastGroundY = def.y;
     this.controls.reset();
   }
 
@@ -595,7 +604,7 @@ export class GameScene extends Phaser.Scene {
     // Blick in Laufrichtung, weich nachgeführt
     const lookTarget = Math.abs(p.vx) > P.idleBelow ? Math.sign(p.vx) * CAM.lookAhead : this.lookAhead;
     this.lookAhead += (lookTarget - this.lookAhead) * (1 - Math.pow(1 - CAM.lookAheadLerp, dt * 60));
-    const targetX = Math.max(this.lvl.startX - width * CAM.screenX, p.x - width * CAM.screenX + this.lookAhead);
+    const targetX = p.x - width * CAM.screenX + this.lookAhead;
     cam.scrollX += (targetX - cam.scrollX) * (1 - Math.pow(1 - CAM.lerpX, dt * 60));
     // Die Kamera richtet sich nach der Wolke, auf der Nimbus steht (mit Totzone)
     if (p.ground && Math.abs(p.ground.def.y - this.cameraGroundY) > CAM.deadzoneHeight / 2) {
@@ -604,6 +613,8 @@ export class GameScene extends Phaser.Scene {
     let target = this.cameraGroundY - height * CAM.groundScreenY;
     const headY = p.y - p.displayHeight;
     target = Math.min(target, headY - CAM.topMargin);
+    // Beim Fallen bleibt Nimbus im Bild
+    target = Math.max(target, p.y - height * CAM.fallScreenY);
     const k = 1 - Math.pow(1 - CAM.lerpY, dt * 60);
     cam.scrollY += (target - cam.scrollY) * k;
   }
@@ -636,7 +647,7 @@ export class GameScene extends Phaser.Scene {
       if (this.controls.consumeDash()) p.dash(now);
       if (this.controls.consumeSlam()) p.slam(now);
       // Tempo wechselt weich zwischen den Abschnitten
-      const target = speedAt(this.lvl, p.x);
+      const target = speedAt(this.lvl, p.y);
       this.baseSpeed += (target - this.baseSpeed) * Math.min(1, CFG.speedSmoothing * dt);
       // In der Luft bleibt der Schwung erhalten: Tempowechsel (Flow-Ende, Abschnitt) erst am Boden
       if (p.ground) p.speed = this.baseSpeed * this.speedFactor();
@@ -650,35 +661,40 @@ export class GameScene extends Phaser.Scene {
     // Cloudultra: Grip gegen seitlichen Wind
     if (p.shoe === 'ultra') this.windOut.vx *= CFG.shoes.ultra.windFactor;
 
-    this.clouds.update(now, cam.scrollX, cam.scrollX + cam.width);
+    this.clouds.update(now, this.view());
+    // Flow: Super-Federung
+    p.superJump = this.flow.active;
     if (this.state !== 'respawn') p.step(dt, now, this.controls.jumpHeld, this.clouds.active, this.windOut);
     p.updateVisual(now);
 
-    const got = this.collectibles.update(now, cam.scrollX, cam.scrollX + cam.width, running ? p : null);
+    const got = this.collectibles.update(now, this.view(), running ? p : null);
+    if (p.ground) this.lastGroundY = p.ground.def.y;
     for (const c of got) this.onCollect(c);
 
     if (running) {
-      this.score.distance((p.x - this.lvl.startX) / CFG.pxPerMeter, this.flow.scoreFactor);
-      for (const cp of this.checkpoints) if (!cp.reached && p.x >= cp.def.x) this.reachCheckpoint(cp);
-      // Schuhkarton ist nötig zum Weiterkommen: wird beim Vorbeilaufen in jeder Höhe eingesammelt
+      this.score.distance((this.lvl.startY - p.y) / CFG.pxPerMeter, this.flow.scoreFactor);
+      // Checkpoint, Schuhkarton und Ziel zählen, sobald Nimbus auf dieser Höhe oder höher steht
+      const standY = p.ground ? p.ground.def.y : Infinity;
+      for (const cp of this.checkpoints) if (!cp.reached && standY <= cp.def.y) this.reachCheckpoint(cp);
+      // Schuhkarton ist nötig zum Weiterkommen: wird auch beim Überspringen eingesammelt
       const box = this.collectibles.defs.find((d) => d.kind === 'pickup' && !d.collected);
-      if (box && p.x >= box.x) {
+      if (box && standY <= box.cloudY) {
         this.collectibles.collectDef(box);
         this.onShoeFound(box.shoe);
       }
-      if (p.x >= this.lvl.finish.x) this.startFinish();
+      if (standY <= this.lvl.finish.y) this.startFinish();
       this.tutorial?.update(p, this.flow, now);
     }
     this.updateHazards(now, cam, running);
     const immune = this.flow.active || p.isInvulnerable(now) || this.invincible;
     if (this.bolts.update(now, p, cam, running && !immune) && this.state === 'run') this.loseLife();
     // Zerfall: holt ein, wer zu lange steht. Flow schützt nicht (nur Debug-Unverwundbarkeit).
-    const caught = this.collapse.update(dt, now, p.x, this.baseSpeed, running, this.clouds.active, this.fx.reduced);
+    const caught = this.collapse.update(dt, now, p.y, this.lastGroundY, running, this.clouds.active, this.fx.reduced);
     if (caught && this.state === 'run' && !this.invincible) {
       this.hud?.showBanner(de.hud.collapsed);
       this.loseLife();
     }
-    const danger = this.collapse.danger(p.x);
+    const danger = this.collapse.danger(p.y);
     if (running && danger > CFG.collapse.shakeFrom && !this.fx.reduced) cam.shake(80, CFG.collapse.shakeIntensity * danger);
     this.updateRain(dt);
 
@@ -688,7 +704,8 @@ export class GameScene extends Phaser.Scene {
     if (this.state !== 'respawn') this.updateCamera(dt);
     this.parallax.update(cam);
 
-    const killY = this.clouds.killY(p.x);
+    // Zu tief gefallen (auch bevor der Zerfall beginnt)
+    const killY = this.lastGroundY + CAM.fallKill;
     if (running && p.y > killY) this.loseLife();
     if (this.debug) this.debug.update(now, this.clouds.active, p, killY, { hazards: this.hazards, wind: this.lvl.wind });
   }

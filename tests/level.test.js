@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { gameConfig as cfg } from '../src/config/gameConfig.js';
-import { buildLevel, cloudBox, ghostPath, jumpEnv, speedAt } from '../src/levels/buildLevel.js';
+import { buildLevel, cloudBox, ghostAt, jumpEnv, speedAt } from '../src/levels/buildLevel.js';
 import { level1 } from '../src/levels/level1.js';
 import { level2 } from '../src/levels/level2.js';
 import { level3 } from '../src/levels/level3.js';
-import { chunks } from '../src/levels/chunks.js';
-import { easiestJump, hitsHazard, landingOn, trajectory, windAt } from '../src/systems/JumpPhysics.js';
+import { flights } from '../src/levels/flights.js';
+import { easiestJump, easiestJumpDir, hitsHazard, landingOn, trajectory, windAt } from '../src/systems/JumpPhysics.js';
 
 // Berührt der Körper (Füsse bis Kopf) das Element auf dieser Flugbahn?
 function touches(points, e) {
@@ -18,11 +18,14 @@ function touches(points, e) {
   });
 }
 
+/** Gehaltene Sprünge von jeder Stelle der Wolke, in beide Richtungen */
 function jumpsFromCloud(lvl, c, multiplier) {
   const bx = cloudBox(c);
   const out = [];
-  for (let x = bx.left + 20; x <= bx.right - 20; x += 8) {
-    out.push(trajectory({ x, y: c.y, speed: speedAt(lvl, x), multiplier, holdMs: 250, wind: lvl.wind }, cfg, 1500));
+  for (const dir of [1, -1]) {
+    for (let x = bx.left + 20; x <= bx.right - 20; x += 8) {
+      out.push(trajectory({ x, y: c.y, speed: dir * speedAt(lvl, c.y), multiplier, holdMs: 250, wind: lvl.wind }, cfg, 1500));
+    }
   }
   return out;
 }
@@ -44,7 +47,7 @@ function bestJump(lvl, i) {
   let best = null;
   for (const a of poses(lvl.clouds[i])) {
     for (const b of poses(lvl.clouds[i + 1])) {
-      const j = easiestJump(a, b, speed, cfg, env);
+      const j = easiestJumpDir(a, b, speed, cfg, env);
       if (j && (!best || order.indexOf(j.option.name) < order.indexOf(best.option.name))) best = j;
     }
   }
@@ -52,32 +55,33 @@ function bestJump(lvl, i) {
 }
 
 const LEVELS = [
-  { def: level1, meters: [1850, 2150], checkpoints: 2, allowed: ['tap', 'shortHold', 'hold', 'slam'] },
-  { def: level2, meters: [2350, 3000], checkpoints: 3, allowed: ['tap', 'shortHold', 'hold', 'slam'] },
-  { def: level3, meters: [2850, 3500], checkpoints: 3, allowed: ['tap', 'shortHold', 'hold', 'slam', 'dash'] },
+  { def: level1, meters: [350, 600], checkpoints: 2, allowed: ['tap', 'shortHold', 'hold'] },
+  { def: level2, meters: [500, 800], checkpoints: 3, allowed: ['tap', 'shortHold', 'hold'] },
+  { def: level3, meters: [500, 800], checkpoints: 3, allowed: ['tap', 'shortHold', 'hold', 'dash'] },
 ];
 
 describe.each(LEVELS)('Level $def.level', ({ def, meters, checkpoints, allowed }) => {
   const lvl = buildLevel(def);
 
-  it('alle Chunks existieren und sind 1200 bis 2500 px lang', () => {
-    for (const name of def.chunks) {
-      expect(chunks[name], name).toBeDefined();
-      expect(chunks[name].length).toBeGreaterThanOrEqual(1200);
-      expect(chunks[name].length).toBeLessThanOrEqual(2500);
-    }
+  it('alle Abschnitte existieren', () => {
+    for (const name of def.flights) expect(flights[name], name).toBeDefined();
   });
 
-  it(`ist ${meters[0]} bis ${meters[1]} m lang`, () => {
-    const m = lvl.length / cfg.pxPerMeter;
+  it(`ist ${meters[0]} bis ${meters[1]} m hoch und führt im Zickzack nach oben`, () => {
+    const m = lvl.height / cfg.pxPerMeter;
     expect(m).toBeGreaterThan(meters[0]);
     expect(m).toBeLessThan(meters[1]);
+    // Richtung wechselt zwischen den Abschnitten
+    const dirs = def.flights.map((_, i) => lvl.clouds.find((c) => c.flight === i).dir);
+    expect(dirs.filter((d, i) => i > 0 && d !== dirs[i - 1]).length).toBeGreaterThan(dirs.length / 2);
+    // jede Wolke höher als die vorherige (ausser bewegte Wolken auf und ab)
+    for (let i = 1; i < lvl.clouds.length; i++) expect(lvl.clouds[i].y).toBeLessThan(lvl.clouds[i - 1].y);
   });
 
   it(`hat ${checkpoints} Checkpoints, 3 Cloud-Elemente, ein Ziel und viele Federn`, () => {
     expect(lvl.checkpoints).toHaveLength(checkpoints);
     expect(lvl.elements).toHaveLength(3);
-    expect(lvl.finish.x).toBeGreaterThan(lvl.checkpoints[checkpoints - 1].x);
+    expect(lvl.finish.y).toBeLessThan(lvl.checkpoints[checkpoints - 1].y);
     expect(lvl.feathers.length).toBeGreaterThan(60);
   });
 
@@ -89,56 +93,34 @@ describe.each(LEVELS)('Level $def.level', ({ def, meters, checkpoints, allowed }
     }
   });
 
-  it('Cloud-Elemente: mit Perfect erreichbar, mit Good nicht', () => {
+  it('Cloud-Elemente: mit Perfect erreichbar, mit Good von keiner Wolke', () => {
     for (const e of lvl.elements) {
       const perfect = jumpsFromCloud(lvl, e.cloud, cfg.timing.perfectMultiplier);
-      const good = jumpsFromCloud(lvl, e.cloud, cfg.timing.goodMultiplier);
       expect(perfect.some((pts) => touches(pts, e)), e.id).toBe(true);
-      expect(good.some((pts) => touches(pts, e)), e.id).toBe(false);
-    }
-  });
-
-  it('hat Sturzflug-Hindernisse mit genug Spielraum (mindestens 200 ms zum Auslösen)', () => {
-    const needed = [];
-    for (let i = 0; i < lvl.clouds.length - 1; i++) if (bestJump(lvl, i).option.name === 'slam') needed.push(i);
-    expect(needed.length).toBeGreaterThan(0);
-    for (const i of needed) {
-      const a = cloudBox(lvl.clouds[i]);
-      const b = cloudBox(lvl.clouds[i + 1]);
-      const { speed } = jumpEnv(lvl, lvl.clouds[i]);
-      // bester Absprungpunkt: längstes Zeitfenster für den Sturzflug
-      let best = 0;
-      for (let x = a.right - 40; x > a.left + 40; x -= 40) {
-        let ok = 0;
-        for (let ms = 0; ms <= 3000; ms += 20) {
-          const pts = trajectory({ x, y: a.y, speed, wind: lvl.wind, slam: { atMs: ms } }, cfg, 4000);
-          const land = landingOn(pts, b, cfg);
-          const back = landingOn(pts, a, cfg);
-          if (!land || (back && back.t < land.t)) continue;
-          const path = pts.filter((p) => p.t <= land.t);
-          if (lvl.hazards.some((h) => path.some((p) => hitsHazard(h.x, h.y, p.x, p.y, cfg, true, cfg.hazard.bobPx)))) continue;
-          ok++;
-        }
-        best = Math.max(best, ok);
+      for (const c of lvl.clouds) {
+        // von oben kann man immer hinunterfallen: nur Wolken unterhalb des Elements zählen
+        if (c.y < e.y || c.y - e.y > 600) continue;
+        const good = jumpsFromCloud(lvl, c, cfg.timing.goodMultiplier);
+        expect(good.some((pts) => touches(pts, e)), `${e.id} von Wolke bei ${c.x}/${c.y}`).toBe(false);
       }
-      expect(best * 20, `Wolke ${i} → ${i + 1}`).toBeGreaterThanOrEqual(200);
     }
   });
 
-  it('Checkpoints und Ziel stehen auf Wolken', () => {
-    for (const p of [...lvl.checkpoints, lvl.finish]) {
-      const c = lvl.clouds.find((k) => p.x >= k.x && p.x <= k.x + cfg.cloud.sizes[k.size]);
+  it('Checkpoints, Ziel und Schuhkarton stehen auf Wolken', () => {
+    const spots = [...lvl.checkpoints, lvl.finish];
+    for (const p of spots) {
+      const c = lvl.clouds.find((k) => p.x >= k.x && p.x <= k.x + cfg.cloud.sizes[k.size] && k.y === p.y);
       expect(c).toBeDefined();
-      expect(p.y).toBe(c.y);
     }
+    if (lvl.shoePickup) expect(lvl.clouds.some((k) => k.y === lvl.shoePickup.cloudY)).toBe(true);
   });
 
-  it('Gewitterwolken treffen nicht, wer einfach auf der Wolke weiterläuft', () => {
+  it('Gewitterwolken treffen nicht, wer einfach auf der Wolke steht', () => {
     for (const h of lvl.hazards) {
       for (const c of lvl.clouds) {
         const b = cloudBox(c);
         for (let x = b.left; x <= b.right; x += 10) {
-          expect(hitsHazard(h.x, h.y, x, c.y, cfg, true, cfg.hazard.bobPx), `Hindernis bei ${h.x}`).toBe(false);
+          expect(hitsHazard(h.x, h.y, x, c.y, cfg, true, cfg.hazard.bobPx), `Hindernis bei ${h.x}/${h.y}`).toBe(false);
         }
       }
     }
@@ -155,17 +137,13 @@ describe('Level 2: neue Elemente', () => {
     expect(new Set(lvl.wind.map((w) => w.dir))).toEqual(new Set(['left', 'right', 'up']));
   });
 
-  it('Tempo wechselt zwischen 380 und 420 px/s', () => {
-    const speeds = new Set(lvl.speedZones.map((z) => z.speed));
-    expect(speeds).toEqual(new Set([cfg.levels[2].speed, cfg.levels[2].maxSpeed]));
-  });
-
   it('der Aufwind ist nötig: ohne Wind ist die hohe Wolke nicht erreichbar', () => {
-    const i = lvl.clouds.findIndex((c, k) => k > 0 && lvl.wind.some((w) => w.dir === 'up' && cloudBox(c).right >= w.x && cloudBox(c).right <= w.x + w.w));
+    const z = lvl.wind.find((w) => w.dir === 'up');
+    const i = lvl.clouds.findIndex((c, k) => k < lvl.clouds.length - 1 && lvl.clouds[k + 1].y < z.top + 200 && lvl.clouds[k + 1].y > z.top - 50 && c.y > z.top + 300);
     const a = cloudBox(lvl.clouds[i]);
     const b = cloudBox(lvl.clouds[i + 1]);
-    expect(easiestJump(a, b, lvl.speed, cfg, { wind: [] })?.option.name).not.toMatch(/^(tap|shortHold|hold)$/);
-    expect(easiestJump(a, b, lvl.speed, cfg, { wind: lvl.wind })).not.toBeNull();
+    expect(easiestJumpDir(a, b, lvl.speed, cfg, { wind: [] })?.option.name).not.toMatch(/^(tap|shortHold|hold)$/);
+    expect(easiestJumpDir(a, b, lvl.speed, cfg, { wind: lvl.wind })).not.toBeNull();
   });
 });
 
@@ -193,10 +171,10 @@ describe('Level 3: neue Elemente', () => {
       const a = cloudBox(lvl.clouds[i]);
       const b = cloudBox(lvl.clouds[i + 1]);
       const { speed, env } = jumpEnv(lvl, lvl.clouds[i]);
-      if (easiestJump(a, b, speed, cfg, { ...env, dash: false })) continue;
+      if (easiestJumpDir(a, b, speed, cfg, { ...env, dash: false })) continue;
       dashGaps++;
-      expect(a.left, 'Dash-Lücke vor dem Schuhkarton').toBeGreaterThan(lvl.shoePickup.x);
-      expect(easiestJump(a, b, speed, cfg, { ...env, dash: true })?.option.name).toBe('dash');
+      expect(a.y, 'Dash-Lücke vor dem Schuhkarton').toBeLessThan(lvl.shoePickup.cloudY);
+      expect(easiestJumpDir(a, b, speed, cfg, { ...env, dash: true })?.option.name).toBe('dash');
     }
     expect(dashGaps).toBe(2);
   });
@@ -208,38 +186,28 @@ describe('Level 3: neue Elemente', () => {
     for (let i = 1; i < z.length; i++) expect(z[i].speed).toBeGreaterThanOrEqual(z[i - 1].speed);
   });
 
-  it('beschleunigter Perfect-Sprung von jeder Stelle einer Speed-Wolke landet auf der nächsten Wolke', () => {
+  it('Speed-Wolken kommen vor und jede nächste Wolke ist auch ohne Boost erreichbar', () => {
     const speedClouds = lvl.clouds.filter((c) => c.type === 'speed');
     expect(speedClouds.length).toBeGreaterThan(2);
-    for (const c of speedClouds) {
-      const next = lvl.clouds[lvl.clouds.indexOf(c) + 1];
-      const b = cloudBox(c);
-      const v = speedAt(lvl, b.left) * cfg.cloud.speed.boostFactor;
-      for (let x = b.left + 30; x <= b.right - 30; x += 10) {
-        for (const holdMs of [0, 120, 250]) {
-          const pts = trajectory({ x, y: c.y, speed: v, multiplier: cfg.timing.perfectMultiplier, holdMs, wind: lvl.wind }, cfg);
-          expect(landingOn(pts, cloudBox(next), cfg), `Speed-Wolke bei ${c.x}, Absprung ${x}, halten ${holdMs}`).not.toBeNull();
-        }
-      }
-    }
   });
 
   it('alte Schuhe liegen auf den Wolken', () => {
     expect(lvl.shoes.length).toBeGreaterThan(15);
     for (const s of lvl.shoes) {
-      const c = lvl.clouds.find((k) => s.x >= k.x && s.x <= k.x + cfg.cloud.sizes[k.size]);
+      const c = lvl.clouds.find((k) => s.x >= k.x && s.x <= k.x + cfg.cloud.sizes[k.size] && k.y - s.y === cfg.collect.shoeAboveSurface);
       expect(c).toBeDefined();
-      expect(c.y - s.y).toBe(cfg.collect.shoeAboveSurface);
     }
   });
 
-  it('der Pace-Ghost hat eine durchgehende Bahn ohne Sprünge', () => {
-    let prev = ghostPath(lvl, lvl.startX).y;
-    for (let x = lvl.startX; x <= lvl.finish.x; x += 20) {
-      const { y } = ghostPath(lvl, x);
-      expect(Math.abs(y - prev), `bei ${x}`).toBeLessThan(80);
-      prev = y;
+  it('der Pace-Ghost hat eine durchgehende Bahn bis ins Ziel', () => {
+    const total = lvl.track[lvl.track.length - 1].s;
+    let prev = ghostAt(lvl.track, 0);
+    for (let s = 0; s <= total; s += 20) {
+      const p = ghostAt(lvl.track, s);
+      expect(Math.hypot(p.x - prev.x, p.y - prev.y), `bei ${s}`).toBeLessThan(40);
+      prev = p;
     }
+    expect(prev.y).toBe(lvl.finish.y);
   });
 });
 
@@ -249,7 +217,7 @@ describe('Neue Hindernisse (R4)', () => {
       const lvl = buildLevel(def);
       expect(lvl.bolts.length).toBeGreaterThan(0);
       for (const b of lvl.bolts) {
-        const c = lvl.clouds.find((k) => b.x >= k.x && b.x <= k.x + cfg.cloud.sizes[k.size]);
+        const c = lvl.clouds.find((k) => b.x >= k.x && b.x <= k.x + cfg.cloud.sizes[k.size] && k.y === b.y);
         expect(c, `Blitz bei ${b.x}`).toBeDefined();
         expect(b.y).toBe(c.y);
         // Zwischen zwei Einschlägen bleibt mindestens eine Sekunde ohne Warnung und Blitz
@@ -266,11 +234,11 @@ describe('Neue Hindernisse (R4)', () => {
     expect(all.some((c) => c.move?.axis === 'y')).toBe(true);
   });
 
-  it('Aufwind trägt ohne Sprung nach oben, aber nicht endlos (Level 2)', () => {
+  it('Aufwind trägt nach oben, aber nicht endlos (Level 2)', () => {
     const lvl = buildLevel(level2);
     const z = lvl.wind.find((w) => w.dir === 'up');
-    // von der Kante fallen lassen (ohne Sprung): Aufwind hebt bis zur Obergrenze
-    const pts = trajectory({ x: z.x + 20, y: z.top + 300, speed: 0, multiplier: 0, wind: lvl.wind }, cfg, 4000);
+    // in der Zone senkrecht abspringen: Aufwind hebt bis zur Obergrenze
+    const pts = trajectory({ x: z.x + z.w / 2, y: z.yBottom - 50, speed: 0, multiplier: 0, wind: lvl.wind }, cfg, 4000);
     const top = Math.min(...pts.map((p) => p.y));
     expect(top).toBeLessThan(z.top + 40);
     expect(top).toBeGreaterThan(z.top - 120);

@@ -40,6 +40,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.dashReadyAt = 0;
     this.airDashUsed = false;
     this.keepMomentum = false;
+    this.superJump = false;
     this.slamming = false;
     this.ground = null;
     this.lastCloud = null;
@@ -134,6 +135,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const monster = this.shoe === 'monster';
     if (monster) overrides.perfectWindowMs = (overrides.perfectWindowMs ?? gameConfig.timing.perfectWindowMs) + SH.monster.perfectBonusMs;
     const result = evaluateJump(ms, gameConfig.timing, overrides);
+    // Flow: Super-Federung, jeder Absprung zählt als Perfect und federt stärker
+    if (this.superJump) {
+      result.rating = 'perfect';
+      result.multiplier = gameConfig.timing.perfectMultiplier * gameConfig.flow.jumpFactor;
+      result.superJump = true;
+    }
     if (monster && result.rating === 'perfect') result.multiplier *= SH.monster.perfectBoost;
     const bounce = cloud ? cloud.bounceFactor : 1;
     this.vy = P.jumpVelocity * result.multiplier * bounce;
@@ -182,8 +189,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
     this.x += (this.vx + wind.vx) * dt;
     if (dashing && !this.ground) {
-      // Dash in der Luft: waagrecht, ohne Schwerkraft
+      // Dash in der Luft: schräg nach oben, ohne Schwerkraft
       this.vy = 0;
+      this.y -= SH.boom.airDashRise * dt;
       return;
     }
 
