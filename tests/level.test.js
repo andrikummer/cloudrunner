@@ -142,7 +142,7 @@ describe('Level 2: neue Elemente', () => {
     const i = lvl.clouds.findIndex((c, k) => k < lvl.clouds.length - 1 && lvl.clouds[k + 1].y < z.top + 200 && lvl.clouds[k + 1].y > z.top - 50 && c.y > z.top + 300);
     const a = cloudBox(lvl.clouds[i]);
     const b = cloudBox(lvl.clouds[i + 1]);
-    expect(easiestJumpDir(a, b, lvl.speed, cfg, { wind: [] })?.option.name).not.toMatch(/^(tap|shortHold|hold)$/);
+    expect(['tap', 'shortHold', 'hold']).not.toContain(easiestJumpDir(a, b, lvl.speed, cfg, { wind: [] })?.option.name);
     expect(easiestJumpDir(a, b, lvl.speed, cfg, { wind: lvl.wind })).not.toBeNull();
   });
 });
