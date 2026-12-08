@@ -1,0 +1,219 @@
+// Alle Texte des Spiels. Schweizer Rechtschreibung (ss statt ß),
+// keine langen Gedankenstriche, genderneutral, keine Emojis.
+
+export const de = {
+  common: {
+    loading: 'Lädt',
+    rotate: 'Bitte Gerät drehen',
+    tapToContinue: 'Tippen oder Taste drücken zum Starten',
+    back: 'Zurück',
+    meters: 'm',
+    points: 'Punkte',
+  },
+
+  title: {
+    start: 'Los laufen',
+    highscore: 'Highscore',
+    soundOn: 'Ton an',
+    soundOff: 'Ton aus',
+    claim: 'Mit On hebst du ab.',
+    subtitle: 'Laufen wie auf Wolken. Wörtlich.',
+    debug: 'Debug-Modus',
+    assetStatus: (final, total) => `${final} von ${total} Assets sind eigene Dateien`,
+  },
+
+  levels: {
+    1: {
+      name: 'City Run',
+      place: 'Über den Dächern von Zürich',
+      mood: 'Die Stadt geht schlafen, die Lichter gehen an. Zeit für eine Abendrunde.',
+      newElement: 'Springen, Perfect-Timing und Flow',
+    },
+    2: {
+      name: 'Trail Run',
+      place: 'Entlang der Alpengipfel',
+      mood: 'Morgenrot über den Gipfeln. Der Wind dreht, das Wetter auch.',
+      newElement: 'Sturm-, Regen- und Gewitterwolken, Wind',
+    },
+    3: {
+      name: 'Race Day',
+      place: 'Über dem Wolkenmeer',
+      mood: 'Startschuss bei Sonnenaufgang. Heute zählt jede Sekunde.',
+      newElement: 'Speed-Wolken, Pace-Ghost und alte Schuhe',
+    },
+  },
+
+  // Schuhe als Fähigkeiten
+  abilities: {
+    monster: { name: 'Cloudmonster', ability: 'Mega-Federung', text: 'Perfect-Sprünge noch höher, Perfect-Fenster grösser.' },
+    ultra: { name: 'Cloudultra', ability: 'Grip', text: 'Wind schiebt kaum, Sturmwolken halten länger, kein Rutschen.' },
+    boom: { name: 'Cloudboom Strike', ability: 'Sprint-Dash', text: 'Shift oder E: kurzer Sprint nach vorne, auch einmal in der Luft.' },
+    boomTouch: 'Dash-Knopf: kurzer Sprint nach vorne, auch einmal in der Luft.',
+    switchKey: 'Q: Schuh wechseln',
+    switchTouch: 'Schuh antippen zum Wechseln',
+    found: (name) => `Neuer Schuh: ${name}`,
+  },
+
+  shoes: {
+    1: { name: 'Cloudmonster', category: 'Strasse', text: 'Maximale Dämpfung für lange Runden auf hartem Asphalt.' },
+    2: { name: 'Cloudultra', category: 'Trail', text: 'Gebaut für lange Distanzen auf wechselndem Untergrund.' },
+    3: { name: 'Cloudboom Strike', category: 'Wettkampf', text: 'Leicht und direkt, mit Speedboard für den Renntag.' },
+  },
+
+  tutorial: {
+    jump: 'Laufen mit Pfeiltasten oder A und D. Springen mit Leertaste, halten = höher.',
+    jumpTouch: 'Laufen mit den Pfeil-Knöpfen, springen mit dem Sprung-Knopf. Halten = höher.',
+    perfect: 'Spring ab, wenn die Wolke ganz eingefedert ist: Perfect!',
+    flow: 'Flow-Leiste voll? Drücke F.',
+    flowTouch: 'Flow-Leiste voll? Tippe auf den Flow-Knopf.',
+    storm: 'Sturmwolken lösen sich kurz nach der Landung auf. Schnell weiter!',
+    rain: 'Regenwolken federn weniger, das Perfect-Fenster ist kürzer.',
+    thunder: 'Gewitterwolken nicht berühren! Im Flow-Modus bist du immun.',
+    wind: 'Fliegende Blätter kündigen Wind an. Aufwind trägt dich nach oben.',
+    ghost: 'Der Pace-Ghost läuft die Zielzeit. Sei vor ihm im Ziel!',
+    ice: 'Eiswolken sind rutschig. Mit Cloudultra (Grip) hast du Halt.',
+    bolt: 'Roter Zielpunkt: Gleich schlägt der Blitz ein. Ausweichen!',
+    crumble: 'Rissige Wolken zerfallen kurz nach der Landung. Nicht stehen bleiben!',
+    collapse: 'Hinter dir zerfällt die Welt. Bleib in Bewegung, sonst holt sie dich ein!',
+    speed: 'Perfect-Absprung von einer Speed-Wolke: 1,5 s Extra-Tempo.',
+    shoes: 'Sammle alte Schuhe ein. Aus alten Schuhen werden neue.',
+    slam: 'Aufwind über der Wolke! Drücke in der Luft S oder Pfeil runter: Sturzflug.',
+    slamTouch: 'Aufwind über der Wolke! Tippe in der Luft auf den Pfeil nach unten: Sturzflug.',
+  },
+
+  hud: {
+    perfect: 'Perfect',
+    perfectStreak: (n) => `Perfect ×${n}`,
+    good: 'Good',
+    flow: 'Flow',
+    flowReady: 'Flow bereit',
+    checkpoint: 'Verpflegungsposten',
+    ghost: 'Pace-Ghost',
+    flowKey: 'F drücken',
+    element: 'Cloud-Element',
+    meters: (m) => `${m} m`,
+    ready: 'Bereit?',
+    collapse: 'Die Welt zerfällt!',
+    collapsed: 'Vom Zerfall erwischt',
+    go: 'Los!',
+  },
+
+  pause: {
+    title: 'Pause',
+    resume: 'Weiter',
+    restart: 'Neu starten',
+    levelSelect: 'Levelauswahl',
+    soundOn: 'Ton: an',
+    soundOff: 'Ton: aus',
+    hint: 'Escape oder P: weiter',
+  },
+
+  settings: {
+    title: 'Einstellungen',
+    open: 'Einstellungen',
+    music: 'Musik',
+    sfx: 'Effekte',
+    sound: 'Ton',
+    motion: 'Bewegung reduzieren',
+    labels: 'Platzhalter-Etiketten',
+    fullscreen: 'Vollbild',
+    on: 'an',
+    off: 'aus',
+    reset: 'Fortschritt löschen',
+    resetConfirm: 'Wirklich löschen?',
+    resetDone: 'Gelöscht',
+    reloadNote: 'Etiketten wirken nach dem Neuladen der Seite.',
+    close: 'Fertig',
+  },
+
+  levelSelect: {
+    title: 'Wähle deine Strecke',
+    locked: 'Gesperrt',
+    lockedHint: (n) => `Schaffe zuerst Level ${n}`,
+    comingSoon: 'Folgt bald',
+    best: 'Bestwert',
+    level: (n) => `Level ${n}`,
+    back: 'Zurück',
+    help: 'Pfeiltasten und Enter oder antippen',
+  },
+
+  intro: {
+    level: (n) => `Level ${n}`,
+    newLabel: 'Neu',
+    shoeLabel: 'Schuh des Levels',
+    abilityLabel: 'Fähigkeit',
+  },
+
+  complete: {
+    title: 'Level geschafft',
+    score: 'Punkte',
+    feathers: 'Federn',
+    elements: 'Cloud-Elemente',
+    shoeLocked: 'Sammle alle drei Cloud-Elemente, um die Infokarte freizuschalten.',
+    shoeUnlocked: 'Infokarte freigeschaltet',
+    newBest: 'Neuer Bestwert',
+    best: (n) => `Bestwert ${n}`,
+    count: (a, b) => `${a} / ${b}`,
+    ghostLead: 'Vorsprung',
+    seconds: (s) => `${s} s`,
+    oldShoesLabel: 'Alte Schuhe',
+    next: 'Weiter',
+    again: 'Nochmals',
+    oldShoes: (n) => `Du hast ${n} alte Schuhe zurückgebracht. Aus alten Schuhen werden neue.`,
+  },
+
+  gameOver: {
+    title: 'Ausser Puste',
+    text: 'Keine Leben mehr. Kurz durchatmen und nochmals.',
+    again: 'Nochmals',
+    levelSelect: 'Levelauswahl',
+  },
+
+  ghostWon: {
+    title: 'Knapp verpasst',
+    text: 'Der Pace-Ghost war schneller. Neuer Anlauf?',
+    again: 'Neu starten',
+  },
+
+  finale: {
+    title: 'Du bist abgehoben',
+    claim: 'Mit On hebst du ab.',
+    total: 'Gesamtpunkte',
+    codeLabel: 'Beispiel-Rabattcode (nur Platzhalter)',
+    code: 'BEISPIEL-CODE',
+    share: 'Ergebnis teilen',
+    shareTitle: 'Cloud Runner',
+    shareText: (score) => `Ich habe bei Cloud Runner ${score} Punkte erreicht.`,
+    menu: 'Zum Titel',
+  },
+
+  debug: {
+    invincibleOn: 'Unverwundbar',
+    invincibleOff: 'Verwundbar',
+    timing: (from, to, low, last) =>
+      `Good  Perfect ${from} bis ${to} ms  Tiefpunkt ${low} ms` + (last === null ? '' : `  letzter Absprung: ${last} ms`),
+  },
+
+  assetTest: {
+    title: 'Asset-Übersicht',
+    status: (final, total) => `${final} von ${total} Assets sind eigene Dateien`,
+    placeholder: 'Platzhalter',
+    final: 'eigene Datei',
+    wrongSize: 'falsche Masse',
+    help: 'Mausrad oder Ziehen: scrollen   Klick auf Ton: abspielen   L: Etiketten ein/aus',
+    labelsOn: 'Etiketten: ein',
+    labelsOff: 'Etiketten: aus',
+    groups: {
+      nimbus: 'Spielfigur',
+      cloud: 'Wolken und Hindernisse',
+      items: 'Sammelobjekte und Strecke',
+      bg: 'Hintergründe',
+      menu: 'Menüs',
+      hud: 'HUD und Partikel',
+      music: 'Musik',
+      sfx: 'Soundeffekte',
+    },
+  },
+};
+
+export default de;

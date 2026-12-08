@@ -1,0 +1,259 @@
+# Prozess: Cloud Runner
+
+Protokoll der Zusammenarbeit zwischen mir (Student) und Claude Code am Browser-Game «Cloud Runner»
+(FH Graubünden, Modul Visualisieren V). Grundlage ist der Auftrag in
+[Claude-Code-Prompt_Cloud-Runner.md](Claude-Code-Prompt_Cloud-Runner.md).
+
+Die Datei wird nach jeder Arbeitssitzung weitergeführt (neue Sitzung unten anhängen, offene Punkte
+am Schluss nachführen).
+
+Alle bisherigen Arbeiten fanden am **24. November 2026** statt. Die Uhrzeiten sind ungefähre
+Schweizer Zeit und stammen aus dem Verlauf der Sitzung.
+
+---
+
+## Überblick
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 10:45 | Start, Meilenstein 1 | Grundgerüst, Asset-System mit Platzhaltern |
+| 11:00 bis 12:10 | Meilensteine 2 bis 8 | Version 1.0.0: drei Level, Menüs, Finale, Build, README |
+| 12:10 | Frage «Wie öffne ich das Spiel?» | Anleitung zum Starten |
+| 13:50 | Meine Rückmeldungen, neue Figur | Überarbeitung R1 bis R5 geplant |
+| 15:05 bis 15:40 | R1 bis R5 | Volle Steuerung, Pixel-Art, Schuhe als Fähigkeiten, neue Hindernisse, Balancing |
+| 15:55 | Beine und Schuhfarbe | Laufzyklus mit 8 Bildern, Schuhfarbe je nach Schuh |
+| 16:10 | Sturzflug | Taste S / Pfeil runter, neues Hindernis Schwebe-Aufwind |
+| 16:20 | Musik und Soundeffekte | Cyberpunk-Musik, neue Effekte |
+| 16:30 | Diese Datei | PROZESS.md |
+
+---
+
+## 1. Umgesetzte Meilensteine
+
+### Ursprünglicher Auftrag (Meilensteine 1 bis 8)
+
+1. **Grundgerüst** (10:45 bis 11:00): Vite und Phaser 3 eingerichtet, Projektstruktur, `CLAUDE.md`,
+   `gameConfig.js` (alle Werte), `assetSpec.js` (alle Assets mit Massen), `build-assets.mjs`
+   (erzeugt Platzhalter, Manifest und `ASSETS.md`, prüft Masse eigener Dateien). Asset-Übersicht
+   mit allen 68 Assets. Platzhalter-Musik und -Effekte synthetisch erzeugt. 8 Tests.
+2. **Kernmechanik** (bis 11:15): Nimbus läuft, springt (Halten = höher), Coyote Time, Jump Buffer,
+   federnde Wolken, Timing-Auswertung Normal/Good/Perfect mit Ring, Kamera, Parallaxe, Teststrecke.
+3. **Level 1 «City Run»** (bis 11:30): 14 Chunks, Federbögen über jeder Lücke, 3 Cloud-Elemente
+   (nur mit Perfect erreichbar, per Test geprüft), Checkpoints, Leben, Flow-Modus, Punkte, HUD,
+   Tutorial mit Zeitlupe, Ziel, LevelComplete, GameOver, Pause.
+4. **Menüs und Speicher** (bis 11:40): Titel, Levelauswahl, Intro-Karte, SaveManager (läuft auch
+   ohne Speicher), Sterne, Freischalten, Startphase «Bereit? … Los!».
+5. **Level 2 «Trail Run»** (bis 11:50): Sturm-, Regen- und Gewitterwolken, Rücken-, Gegen- und
+   Aufwind, wechselndes Tempo.
+6. **Level 3 «Race Day» und Finale** (bis 12:00): Speed-Wolken, Pace-Ghost, alte Schuhe, Finale
+   mit Sonnenaufgang, Beispiel-Rabattcode, «Ergebnis teilen» (Bild 1080 × 1080).
+7. **Feinschliff** (bis 12:05): Einstellungen (Lautstärke, Bewegung reduzieren, Vollbild,
+   Fortschritt löschen), Musik im Flow schneller, Vibration bei Treffern, Touch-Wellen,
+   Hochformat-Pause, Perfect-Serien, Leistungsmessung (ca. 0,6 ms pro Frame).
+8. **Auslieferung** (bis 12:10): `npm run build` mit relativen Pfaden, im Unterordner geprüft,
+   GitHub-Pages-Workflow, ausführliches README, Version 1.0.0.
+
+### Überarbeitung nach meinen Rückmeldungen (R1 bis R5)
+
+- **Neue Figur** (15:05): meine gezeichnete Figur eingebaut, aufbereitet mit dem neuen Skript
+  `tools/prepare_character.py`.
+- **R1 Volle Steuerung** (15:05): Nimbus läuft nicht mehr von selbst. Links/rechts mit Anlauf und
+  Bremsen, Kamera mit Vorausblick, Touch-Knöpfe für links, rechts und Sprung.
+- **R2 Pixel-Art-Look** (15:15): alle Platzhalter als Pixel-PNG statt SVG, Palette im Stil von
+  NeonCourier (Nachtviolett, Neon-Cyan und -Pink, Akzent Lime), neue Hintergründe, Logo, Federn,
+  Wolken, Symbole, kantige Knöpfe.
+- **R3 Schuhe als Fähigkeiten** (15:25): Cloudmonster (stärkere Perfect-Sprünge), Cloudultra
+  (Grip gegen Wind, Eis, Sturmwolken), Cloudboom Strike (Sprint-Dash). Schuhkartons in Level 2 und 3,
+  Wechsel mit Q, Dash-Lücken in Level 3.
+- **R4 Neue Hindernisse** (15:35): Blitzeinschläge mit Warnung, Eiswolken, bewegte Wolken,
+  zerfallende Wolken, Windböen statt Dauerwind, Level schwieriger.
+- **R5 Balancing** (15:40): Blitz als austauschbare Grafiken, Sterngrenzen und Ghost-Zielzeit neu,
+  Handy-Ansicht geprüft, Leistung ca. 0,5 ms pro Frame.
+
+### Weitere Erweiterungen
+
+- **Beine und Schuhfarbe** (16:00): Die Figur wird in Körper, Beine und zwei Schuhe zerlegt und
+  daraus ein Laufzyklus mit 8 Bildern gebaut (Füsse kreisen, Körper wippt). Die Schuhe liegen als
+  eigene Ebene darüber und werden je nach Schuh eingefärbt (Cloudmonster lila, Cloudultra orange,
+  Cloudboom lime).
+- **Sturzflug** (16:15): In der Luft S oder Pfeil runter (Touch: Knopf mit Pfeil nach unten), Nimbus
+  stösst steil nach unten. Neues Hindernis «Schwebe-Aufwind»: Wer nur springt, schwebt über die
+  Wolke hinweg. Level 1 ohne Gefahr (Federn), Level 2 und 3 mit Gewitterwolken auf Schwebehöhe.
+- **Cyberpunk-Musik und Soundeffekte** (16:25): eigene Kompositionen (Synthwave, in Level 3
+  Darksynth), neue Effekte für Dash, Sturzflug, Aufprall, Schuhwechsel und Blitz-Warnung.
+
+---
+
+## 2. Meine Anweisungen und Änderungswünsche
+
+| Zeit | Anweisung |
+|---|---|
+| 10:45 | Projekt im Ordner starten. «Das Spiel soll sehr cool werden und gut zu spielen sein.» |
+| 11:00 bis 12:10 | Jeweils «Ja, Meilenstein N» zum Weitermachen |
+| 12:10 | Frage, wie man das Spiel öffnet |
+| 13:50 | Rückmeldungen (siehe unten) und neue Figur im Ordner `final` |
+| 14:50 | Entscheide auf Rückfragen: Steuerung links/rechts + Sprung, volle Pixel-Art, Kernidee «Schuhe als Fähigkeiten», Hindernisse Blitze, Schnee/Eis, bewegte und zerfallende Wolken, Windböen |
+| 15:05 bis 15:35 | «Ja, R2 starten» bis «Ja, R5 starten» |
+| 15:55 | Beine der Figur sollen sich mehr bewegen, Schuhfarbe an der Figur soll je nach Schuh wechseln |
+| 16:10 | Nach dem Sprung schnell zurück an den Boden mit S / Pfeil runter, dazu Hindernisse, die das brauchen |
+| 16:20 | Coolere Soundeffekte und Cyberpunk-Musik |
+| 16:30 | Diese Prozess-Datei erstellen und nach jeder Sitzung weiterführen |
+
+**Meine Rückmeldungen nach Version 1.0.0** (13:50):
+
+- Die Figur gefällt mir noch nicht, ich zeichne sie neu.
+- Das Spiel sieht noch etwas billig aus.
+- Nimbus soll nicht von selbst rennen, die spielende Person soll alles steuern, sonst macht der
+  Bonussprung wenig Sinn.
+- Die Federn sollen besser aussehen.
+- Mehr Jump'n'Run, schwieriger ans Ziel. Wind und Gewitter sind cool und können erweitert werden
+  (Blitze, rutschiger Schnee).
+- Nochmals überlegen, wie die Marke On cooler eingebunden werden kann.
+- Das Spiel ist noch recht basic, es braucht eine coole Idee.
+- In Level 2 wird man beim Aufwind genau ins Loch gepustet und kann nichts machen.
+- Die Farben sind zu kindisch, eher Pixeldesign wie mein Projekt NeonCourier.
+
+---
+
+## 3. Probleme, Fehler und Lösungen
+
+| Wann | Problem | Lösung |
+|---|---|---|
+| Meilenstein 1 | `npm install` hat im iCloud-Ordner den Ordner `node_modules` ersetzt bzw. synchronisiert | `node_modules` per Attribut `com.apple.fileprovider.ignore#P` von iCloud ausgeschlossen |
+| Meilenstein 1 | Der Vorschau-Server blieb im iCloud-Ordner hängen | Server im Hintergrund über das Terminal gestartet, Vorschau nur noch per Adresse geöffnet |
+| Meilenstein 2 bis 7 | Kleinere Darstellungsfehler: SVG-Ausschnitte, Nahtstellen zwischen Hintergrund-Kacheln, sich aufaddierender Zoom, Punkte-Einblendungen, Treffer-Blitz, Tempowechsel mitten im Sprung | Jeweils einzeln behoben (z. B. Tempowechsel erst am Boden) |
+| Meilenstein 4 | Nimbus lief sofort los und fiel nach 2 s, bevor man den Hinweis lesen konnte | Startphase «Bereit? … Los!» |
+| Meilenstein 2 bis 8 | Das Browser-Fenster in der App war ausgeblendet, Echtzeit-Spielgefühl nicht prüfbar | Tests mit Bot-Durchläufen, manuell weitergeschalteten Frames und Screenshots. Spielgefühl muss ich selbst beurteilen |
+| 14:50 | Nutzungslimit während der Arbeit erreicht | Nach dem Zurücksetzen an derselben Stelle weitergemacht |
+| Neue Figur | Meine Zeichnungen waren weich hochskaliert und hatten blauen Hintergrund | Skript erkennt das Pixelraster, macht die Pixel wieder scharf, entfernt den Hintergrund |
+| R3 | Wolken-Breite hiess `w`. Phaser setzt `w` beim Positionieren auf 0, dadurch fiel Nimbus durch Wolken und Regentropfen erschienen nur am linken Rand | Umbenannt in `cloudW` (Wolke) bzw. `bw` (Knopf), Warnung in `CLAUDE.md` |
+| R3 | Mit einem Perfect-Sprung konnte man über den Schuhkarton fliegen und kam dann ohne Dash-Schuh nicht weiter | Schuhkarton wird beim Vorbeilaufen automatisch eingesammelt |
+| R3 | Dash direkt nach dem Absprung brachte in der Berechnung kaum Weite | Dash-Varianten erst um den Scheitel und im Fallen, Dash-Lücke auf 600 px angepasst |
+| R4 | Aufwind war in der Berechnung zu stark (bzw. blies in Level 2 ins Loch) | Aufwind trägt nur bis knapp über die Zielwolke, Steigtempo begrenzt |
+| R4 | Ein Element-Abschnitt in Level 3 war versehentlich entfernt | Wiederhergestellt |
+| R4 | Blitz-Takt zu kurz, Fairness-Test schlug an | Takt auf 2,4 s erhöht |
+| R5 | Auf dem Handy lagen Hinweise zwischen den Touch-Knöpfen | Hinweise auf Touch-Geräten oben, Banner tiefer |
+| R5 | Bot blieb in Level 1 und 2 an bewegter Wolke bzw. Böen hängen | Erreichbarkeit jeder Stelle zusätzlich mit Unit-Tests geprüft |
+| Beine | Die 4 gezeichneten Laufbilder unterschieden sich an den Beinen kaum | Figur zerlegt, Laufzyklus mit 8 Bildern selbst zusammengesetzt |
+| Sturzflug | Der Aufwind war zu schwach: Ein fallender Nimbus fiel trotzdem durch | Neuer «Schwebe-Aufwind», der jeden Fall abfängt |
+| Sturzflug | Ein Sprung im Schwebe-Aufwind schoss Nimbus über 600 px in die Höhe | Schwebe-Aufwind verstärkt keinen Sprung mehr |
+| Sturzflug | Der Spielraum in Level 3 war mit 0,1 s zu knapp | Gewitterwolken verschoben, jetzt 0,26 s. Test prüft mindestens 200 ms |
+| Musik | Asset-Build dauerte mit der neuen Musik 4,5 s statt 1,3 s | Töne werden nur neu berechnet, wenn sich das Synthesizer-Skript geändert hat |
+| Musik | Becken am Anfang der Level-Stücke zu laut | Leiser und kürzer gemacht |
+
+---
+
+## 4. Abweichungen vom ursprünglichen Auftrag
+
+| Auftrag | Jetzt | Warum |
+|---|---|---|
+| Nimbus läuft automatisch nach rechts | Spieler oder Spielerin steuert links/rechts selbst | Mein Wunsch, sonst macht der Perfect-Sprung wenig Sinn |
+| Platzhalter als SVG | Platzhalter als Pixel-Art-PNG | Mein Wunsch nach Pixel-Look wie NeonCourier, weniger kindisch |
+| Akzentfarbe Orange (Schuhe #FF5A1F) | Akzent Lime, Neon-Palette | Passt zu meinem Stirnband und zum Pixel-Stil |
+| Spritesheet Nimbus 128 × 128, 8 Laufbilder | 144 × 128, 8 Laufbilder aus meiner Figur zusammengesetzt | Die Stirnband-Bänder meiner Figur sind breiter |
+| Hindernisse: Sturm, Regen, Gewitter, Dauerwind | Zusätzlich Blitzeinschläge, Eis, bewegte und zerfallende Wolken, Windböen, Schwebe-Aufwind | Mein Wunsch nach mehr Jump'n'Run und mehr Schwierigkeit |
+| Schuhe nur als Info-Karte pro Level | Schuhe als Fähigkeiten (Mega-Federung, Grip, Dash) mit Schuhfarbe an der Figur | Meine gewählte Kernidee, bindet die Marke spielerisch ein |
+| Steuerung nur Springen | Zusätzlich Laufen, Schuhwechsel (Q), Dash (Shift/E), Sturzflug (S / Pfeil runter) | Folge aus voller Steuerung, Schuhen und Sturzflug |
+| Regenwolken «80 % der Energie» | Absprungtempo × √0,8 (ca. 80 % Höhe) | Wörtlich 80 % Tempo wären nur 64 % Höhe gewesen, zu hart |
+| Speed-Wolke +40 % und Flow +30 % | Es gilt der grössere Wert, nicht beide zusammen | Sonst über 800 px/s, nicht mehr spielbar |
+| Perfect-Serien | Anzeige «Perfect ×3» und höherer Ton, aber keine Extrapunkte | Punkte bleiben wie im Auftrag |
+| Ghost-Zielzeit | 100 s | Neu abgestimmt nach Umbau der Level |
+| Finale Musik von lizenzfreien Quellen | Eigene, im Projekt berechnete Cyberpunk-Musik | Mein Wunsch nach Cyberpunk-Musik, keine Dateien aus dem Internet. Eigene Dateien in `final/` ersetzen sie weiterhin |
+| Zeichnungen der Figur in `public/assets/final/` | Originale in `assets-src/charakter/`, aufbereitete Sheets in `final/` | Mit ihren Namen hätte das Spiel sie nicht erkannt, und sie landen so nicht im veröffentlichten Spiel |
+
+Unverändert gilt: keine Logos oder Grafiken von On, keine Bilder aus dem Internet, keine weiteren
+Pakete ausser Phaser, Vite und Vitest, alle Texte in `de.js`, alle Zahlen in `gameConfig.js` und
+den Level-Dateien.
+
+---
+
+## 5. Wer hat was gemacht
+
+### Ich (Student)
+
+- Auftrag und Konzept geschrieben (`Claude-Code-Prompt_Cloud-Runner.md`).
+- **Figur Nimbus selbst gezeichnet** (Einzelpose und 4 Laufbilder, `assets-src/charakter/`).
+- Gestalterische Richtung vorgegeben: Pixel-Look, Vorbild NeonCourier, weniger kindische Farben.
+- Rückmeldungen zum Spiel nach Version 1.0.0, Entscheide zu Steuerung, Look, Kernidee und
+  Hindernissen.
+- Ideen eingebracht: volle Steuerung, Blitze, rutschiger Schnee, mehr Beinbewegung, Schuhfarbe je
+  Schuh, Sturzflug mit S / Pfeil runter, Cyberpunk-Musik.
+- Spiel getestet und Fehler gemeldet (z. B. Aufwind in Level 2).
+
+### Claude Code
+
+- Gesamter Programmcode (Szenen, Physik, Level, Systeme, Oberfläche, Tests, Build, Deployment).
+- Alle Platzhalter-Grafiken (Pixel-Art, per Skript erzeugt), Hintergründe, Logo, Symbole.
+- Aufbereitung meiner Zeichnung: Pixelraster erkennen, Hintergrund entfernen, Figur in Körper,
+  Beine und Schuhe zerlegen, Laufzyklus und Posen (Sprung, Fall, Landung, Treffer) daraus
+  zusammensetzen.
+- Level-Design der Chunks, Balancing, Sterngrenzen.
+- Musik und Soundeffekte (eigene Kompositionen, per Skript berechnet).
+- Dokumentation: README, ASSETS.md, CLAUDE.md, diese Datei.
+
+**Wichtig für die Bewertung:** Ausser der Figur sind alle Grafiken noch Platzhalter von Claude Code.
+Laut Auftrag sollen die finalen Grafiken von mir stammen.
+
+---
+
+## 6. Offene Punkte
+
+- **Eigene Grafiken:** Wolken, Hintergründe, Federn, Gewitter, Blitz, Logo, Titel- und Finalbild,
+  Symbole, Schuhkarten sind noch Platzhalter. Liste mit Massen in [ASSETS.md](ASSETS.md).
+- **Eigene Posen** für Sprung, Fall, Landung und Treffer (bisher aus der Einzelpose abgeleitet).
+- **Testen auf echten Geräten:** iPhone (Safari), Android (Chrome), Desktop Safari und Firefox.
+  Touch-Knöpfe (inkl. neuer Sturzflug-Knopf), Teilen-Funktion und Vibration sind nur am Desktop
+  bzw. in nachgebildeter Handy-Ansicht geprüft.
+- **Schwierigkeit für Menschen:** Bisher nur mit Bot und Berechnung geprüft. Besonders die
+  Sturzflug-Stellen in Level 2 und 3, Blitze und Eis selbst ausprobieren.
+- **Musik und Effekte anhören:** Claude konnte sie nicht hören, nur technisch prüfen. Gefallen sie,
+  Lautstärke, Länge?
+- **Knopf «Ergebnis teilen»** wurde nie angeklickt (kein Download ausgelöst).
+- **GitHub Pages:** Der Workflow lief noch nie auf GitHub. Beim ersten Push prüfen, in den
+  Repository-Einstellungen «GitHub Actions» als Quelle wählen.
+- **Grösse:** Die Töne sind zusammen ca. 6,4 MB (WAV). Bei Bedarf eigene MP3-Dateien in `final/`
+  legen.
+- **Marke On:** Mit den Schuhen als Fähigkeiten eingebunden. Ob das «cool genug» ist, bleibt meine
+  Einschätzung.
+
+---
+
+<!-- Neue Sitzungen ab hier anhängen: Datum, Anweisungen, Umsetzung, Probleme, Abweichungen, offene Punkte -->
+
+## Sitzung 30.11.2026: Zwischenabgabe (Demo Level 1, GDD-Entwurf)
+
+- Demo-Build nur mit Level 1 für https://on.andrikummer.ch. Level 2 und 3 erscheinen in der Levelauswahl als «Folgt bald».
+- Code: `src/systems/Nav.js` (bei `VITE_DEMO=1` nur Level 1), `LevelSelectScene.js` (nicht vorhandene Level zeigen «Folgt bald» statt «Gesperrt»), neues Skript `npm run build:demo` (Ausgabe `dist-demo/`).
+- Da der Build in der Claude-Umgebung nicht lief, wurde `dist-demo/` aus dem bestehenden `dist/` (Stand 24.11.) mit derselben Änderung erzeugt. Im Browser geprüft: Titel, Levelauswahl, Level 1 startet.
+- Kopie für die Website in `~/Documents/web/andrikummer/on/`.
+- GDD-Entwurf (2 Seiten) mit Link und QR-Code: `Kummer_Andri_VISUA05_GDD-Entwurf_mmp24c1.pdf`.
+
+## Sitzung 08.12.2026: Zerfall hinter Nimbus (mehr Druck), wieder volle Version mit 3 Leveln
+
+**Meine Anweisung:** Das Spiel muss schwieriger werden. Idee: Die Welt bricht hinten langsam zusammen, man kann nicht beliebig lange stehen bleiben und warten. GDD und Prozessdokumentation ergänzen und überarbeiten.
+
+**Umsetzung (Claude):**
+- Neue Mechanik «Zerfall»: Eine dunkle Front mit gezackter Neon-Kante (Pink #FF2E88) rückt von links nach. Pixel-Brocken und Wolkenstücke fallen an der Kante in die Tiefe. Gezeichnet im Code, keine neue Grafikdatei.
+- Regeln: Die Front läuft mit einem Anteil des aktuellen Level-Tempos (Level 1: 55 %, Level 2: 60 %, Level 3: 62 %) und bleibt nie mehr als 1250 bis 1300 px hinter Nimbus zurück. Wer stehen bleibt, wird nach rund 6,8 s (Level 1), 4,8 bis 5,4 s (Level 2) bzw. 4,0 bis 4,5 s (Level 3) eingeholt und verliert ein Leben. Der Flow-Modus schützt nicht, ist aber schneller als die Front.
+- Start: Level 1 nach 6 s (Zeit für die erste Anleitung), Level 2 nach 2,5 s, Level 3 nach 2 s. Ansage «Die Welt zerfällt!», tiefes Grollen, kurzes Wackeln. In Level 1 zusätzlich ein Hinweis.
+- Warnung: rote, pulsierende Ränder links am Bildschirm, je näher die Front, desto stärker; leichtes Wackeln kurz vor dem Einholen. Im Fortschrittsbalken ist der zerfallene Teil der Strecke pink.
+- Nach dem Verlust eines Lebens beginnt die Front am Checkpoint wieder mit vollem Abstand.
+- Neue Dateien: `src/systems/CollapseFront.js`, `src/systems/collapseLogic.js`, `tests/collapse.test.js`. Geändert: `GameScene.js`, `HUD.js`, `Tutorial.js`, `level1.js`, `de.js`, `gameConfig.js`.
+
+**Probleme und Lösungen:**
+
+| Problem | Lösung |
+|---|---|
+| Der Zerfall darf nicht unfair sein: In den Leveln gibt es Stellen, an denen man warten muss (bewegte Wolke bis 3,2 s, Blitz-Takt 2,4 s) | Abstand nach oben begrenzt; Test prüft, dass Stehenbleiben in jedem Abschnitt mindestens 3,7 s und höchstens 8 s erlaubt |
+| Wer zügig läuft, soll den Zerfall kaum sehen | Test simuliert jedes Level mit 75 % des Lauftempos: kein Einholen |
+| Der Zerfall-Hinweis in Level 1 verdrängte die Sprung-Anleitung | Hinweis wartet, bis die laufende Anleitung erledigt ist |
+| Bestehender Fehler: Folgte ein Hinweis direkt auf einen anderen, blendete die alte Animation den neuen wieder aus | Beim Einblenden laufende Ausblend-Animationen abbrechen (`HUD.showHint`) |
+| `npm` und Vitest liefen in der Claude-Umgebung nicht (Pakete für macOS, kein Internet) | Logik-Tests mit einem kleinen Ersatz für Vitest ausgeführt (collapse, level, score, timing: alle grün), Spiel ohne Build direkt im Browser (Chrome, ohne Fenster) gestartet und mit Bildschirmfotos geprüft |
+
+**Abweichung vom Auftrag:** Zusätzliche Mechanik, nicht im ursprünglichen Auftrag. Mein Wunsch nach mehr Druck und Schwierigkeit.
+
+**Offene Punkte (neu):**
+- `npm test` und `npm run build` auf dem Mac ausführen.
+- Zerfall selbst spielen: Ist der Druck zu stark oder zu schwach? Einstellbar in `gameConfig.collapse` (`speedFactor`, `maxGap`, `startDelayMs`).
+- Eigener Ton für den Zerfall (bisher Donner, tiefer abgespielt).
+- Der Demo-Build auf on.andrikummer.ch (nur Level 1) enthält den Zerfall erst nach `npm run build:demo` und erneutem Hochladen.

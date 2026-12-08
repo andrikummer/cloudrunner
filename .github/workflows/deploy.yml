@@ -1,0 +1,49 @@
+# Baut das Spiel bei jedem Push auf main und lädt es per SSH/rsync zu Hostpoint hoch.
+# Gleicher Zugang wie die Website andrikummer.ch (Deploy-Schlüssel ~/.ssh/hostpoint_deploy).
+#
+# Einmalig nötig, im Repository unter Settings > Secrets and variables > Actions:
+#   SSH_PRIVATE_KEY   Inhalt von ~/.ssh/hostpoint_deploy
+#   SSH_KNOWN_HOSTS   Ausgabe von: ssh-keyscan sl203.web.hostpoint.ch
+#
+# DEPLOY_PATH muss der Ordner sein, den Hostpoint als Verzeichnis der Subdomain
+# on.andri-kummer.ch verwendet. Achtung: rsync --delete entfernt dort alles, was nicht
+# zum Spiel gehört. Der Ordner darf nur das Spiel enthalten.
+name: Zu Hostpoint hochladen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+env:
+  SSH_USER: emiwuciw
+  SSH_HOST: sl203.web.hostpoint.ch
+  DEPLOY_PATH: www/on.andri-kummer.ch/
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - name: SSH-Zugang einrichten
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Hochladen
+        run: |
+          rsync -az --delete -e "ssh -i ~/.ssh/deploy_key" dist/ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH"

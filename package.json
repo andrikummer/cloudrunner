@@ -1,0 +1,27 @@
+{
+  "name": "cloud-runner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloud Runner: 2D-Runner über den Wolken (Studienprojekt FH Graubünden, Visualisieren V)",
+  "scripts": {
+    "assets": "node scripts/build-assets.mjs",
+    "predev": "npm run assets",
+    "dev": "vite",
+    "prebuild": "npm run assets",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "build:demo": "npm run assets && VITE_DEMO=1 vite build --outDir dist-demo"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

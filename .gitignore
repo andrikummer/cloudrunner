@@ -1,0 +1,12 @@
+node_modules
+dist
+dist 2
+.DS_Store
+
+# Werden bei npm run dev / npm run build automatisch erzeugt
+public/assets/placeholder/
+public/assets/manifest.json
+dist-demo
+
+# Hilfsdateien
+_len.mjs
