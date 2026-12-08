@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { gameConfig } from '../config/gameConfig.js';
 import { evaluateJump, RATING } from '../systems/TimingSystem.js';
-import { airStep, slamStep } from '../systems/JumpPhysics.js';
+import { airStep, bounceVelocity, slamStep } from '../systems/JumpPhysics.js';
 import { nimbusOrigin } from '../systems/animations.js';
 
 const P = gameConfig.player;
@@ -10,6 +10,7 @@ const NO_WIND = { vx: 0, ay: 0 };
 const PH = gameConfig.physics;
 const SL = gameConfig.slam;
 const ICE = gameConfig.cloud.ice;
+const SPRING = gameConfig.cloud.spring;
 
 // Nimbus. Die Bewegung wird hier selbst gerechnet (Laufen mit Anlauf und Bremsen,
 // variable Schwerkraft beim Halten, einseitige Wolken mit Einfedern). Der Arcade-Body
@@ -149,6 +150,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       result.superJump = true;
     }
     if (monster && result.rating === 'perfect') result.multiplier *= SH.monster.perfectBoost;
+    // Federwolke: mit Cloudmonster immer ein Mega-Sprung, sonst federt sie kaum
+    if (cloud?.type === 'spring') {
+      if (monster) result.multiplier = Math.max(result.multiplier, SPRING.monsterBoost);
+      result.spring = monster;
+      result.soft = !monster;
+    }
     // Eis ohne Grip: die Füsse rutschen weg, nur ein schwacher Absprung ohne Bonus
     if (slip) {
       result.rating = RATING.NORMAL;
@@ -157,7 +164,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       result.slip = true;
       this.airDashUsed = true;
     }
-    const bounce = (cloud ? cloud.bounceFactor : 1) * (slip ? ICE.slipJump : 1);
+    let bounce = (cloud ? cloud.bounceFactor : 1) * (slip ? ICE.slipJump : 1);
+    if (result.soft) bounce *= bounceVelocity(SPRING.softBounce);
     this.vy = P.jumpVelocity * result.multiplier * bounce;
     if (this.ground) this.ground.release(now, result.rating);
     this.ground = null;

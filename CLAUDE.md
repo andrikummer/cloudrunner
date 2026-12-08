@@ -69,6 +69,8 @@ Wolken, Windböen statt Dauerwind.
       Blitze wirken nur im Band `top` bis `y` (`buildLevel.js`, `bolt.reach`, `bolt.underCloud`). Eis ohne
       Cloudultra: `Player.slipping()`, Werte `cloud.ice` (rutscht immer, schwacher Sprung ohne Perfect).
       Test prüft: von keiner Eiswolke ohne Grip weiter.
+      Federwolke (`spring`): nur mit Cloudmonster Mega-Sprung (`cloud.spring`), sonst weich. Abschnitte
+      `l2_spring`, `l2_ice_spring`, `l3_spring`. Test prüft: ohne Cloudmonster nicht weiter (auch Flow, Dash).
 - [x] R5 Balancing und Feinschliff: Blitz als Grafiken (`bolt_strike`, `bolt_marker`), Sterngrenzen aus
       Level-Bausteinen abgeleitet, Ghost 100 s, Touch-Layout (Hinweise oben auf Touch), ca. 0,5 ms pro Frame
 - [x] Sturzflug (S, Pfeil runter, Touch-Knopf): `gameConfig.slam`, `Player.slam`, `slamStep`/`SLAM_OPTIONS`

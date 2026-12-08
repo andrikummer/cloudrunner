@@ -20,17 +20,19 @@ export const level3 = {
     'element', // 10
     'rest', // 11 Checkpoint 2
     'l3_headwind', // 12
-    'l3_dash_gap_wide', // 13 nur mit Dash
-    'l3_mixed', // 14
-    'l3_speed_chain', // 15
-    'element', // 16
-    'rest', // 17 Checkpoint 3
-    'l3_ice_bolts', // 18 Eis und Blitze
-    'l3_climb_final', // 19
-    'finish', // 20
+    'l3_dash_gap_wide', // 13 nur mit Dash (Cloudboom Strike)
+    'l3_spring', // 14 Federwolke (nur Cloudmonster)
+    'l3_mixed', // 15
+    'l3_speed_chain', // 16
+    'element', // 17
+    'rest', // 18 Checkpoint 3
+    'l3_ice_bolts', // 19 Eis und Blitze (nur Cloudultra)
+    'l3_spring', // 20 Federwolke
+    'l3_climb_final', // 21
+    'finish', // 22
   ],
-  checkpoints: [{ flight: 6 }, { flight: 11 }, { flight: 17 }],
-  finish: { flight: 20 },
+  checkpoints: [{ flight: 6 }, { flight: 11 }, { flight: 18 }],
+  finish: { flight: 22 },
   // Schuhkarton: Cloudboom Strike (Dash) vor der ersten Dash-Lücke
   shoePickup: { flight: 1, step: 1, shoe: 'boom' },
   tutorial: [

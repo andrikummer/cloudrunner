@@ -2,7 +2,7 @@
 
 Automatisch erzeugt von `scripts/build-assets.mjs`. Nicht von Hand bearbeiten.
 
-Stand: 10 von 91 Assets sind eigene Dateien.
+Stand: 10 von 94 Assets sind eigene Dateien.
 
 Eigene Datei einbinden: Datei mit dem Schlüssel als Namen in `public/assets/final/` legen,
 z. B. `public/assets/final/feather.png`, dann `npm run assets` (läuft bei `npm run dev` automatisch).
@@ -38,6 +38,9 @@ Spritesheets: alle Frames in einer Reihe nebeneinander, von links nach rechts.
 | cloud_crumble_s | cloud_crumble_s.png / webp / jpg / svg | 256 × 128 |  | Platzhalter | Zerfallende Wolke, mit Rissen (S) |
 | cloud_crumble_m | cloud_crumble_m.png / webp / jpg / svg | 512 × 128 |  | Platzhalter | Zerfallende Wolke, mit Rissen (M) |
 | cloud_crumble_l | cloud_crumble_l.png / webp / jpg / svg | 768 × 128 |  | Platzhalter | Zerfallende Wolke, mit Rissen (L) |
+| cloud_spring_s | cloud_spring_s.png / webp / jpg / svg | 256 × 128 |  | Platzhalter | Federwolke, violett mit Sprungfedern (nur Cloudmonster federt hoch) (S) |
+| cloud_spring_m | cloud_spring_m.png / webp / jpg / svg | 512 × 128 |  | Platzhalter | Federwolke, violett mit Sprungfedern (nur Cloudmonster federt hoch) (M) |
+| cloud_spring_l | cloud_spring_l.png / webp / jpg / svg | 768 × 128 |  | Platzhalter | Federwolke, violett mit Sprungfedern (nur Cloudmonster federt hoch) (L) |
 | thunder | thunder.png / webp / jpg / svg | 1024 × 192 | 4 à 256 × 192 | Platzhalter | Gewitterwolke mit Blitz |
 | bolt_strike | bolt_strike.png / webp / jpg / svg | 96 × 192 |  | Platzhalter | Blitzeinschlag, senkrecht nahtlos kachelbar (wird nach oben wiederholt) |
 | bolt_marker | bolt_marker.png / webp / jpg / svg | 128 × 64 |  | Platzhalter | Warnung vor dem Blitzeinschlag (Zielpunkt auf der Wolke) |

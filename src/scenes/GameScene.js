@@ -320,12 +320,21 @@ export class GameScene extends Phaser.Scene {
       this.fx.good(p);
       AudioManager.sfx('sfx_good', { volume: 0.8 });
       AudioManager.sfx('sfx_jump', { volume: 0.6, rate: 1.1 });
+    } else if (result.soft) {
+      // Federwolke ohne Cloudmonster: federt kaum
+      this.fx.popup(p, de.hud.soft, '#A995FF', 0.8);
+      AudioManager.sfx('sfx_jump', { volume: 0.5, rate: 0.75 });
     } else if (result.slip) {
       // Eis ohne Grip: kein richtiger Absprung
       this.fx.popup(p, de.hud.slip, '#3EF0FF', 0.8);
       AudioManager.sfx('sfx_jump', { volume: 0.5, rate: 0.8 });
     } else {
       AudioManager.sfx('sfx_jump', { volume: 0.7 });
+    }
+    // Federwolke mit Cloudmonster: Mega-Sprung
+    if (result.spring) {
+      if (result.rating !== RATING.PERFECT) this.fx.popup(p, de.hud.spring, '#D4FF3A', 0.9);
+      AudioManager.sfx('sfx_dash', { volume: 0.5, rate: 0.8 });
     }
     this.tutorial?.onJump(result.rating);
   }

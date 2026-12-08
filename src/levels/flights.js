@@ -6,7 +6,8 @@
 //           Erste Wolke eines Abschnitts (Wende): Abstand der hinteren Kante der neuen Wolke zur
 //           vorderen Kante der alten Wolke. Negativ = die neue Wolke liegt über der alten.
 //           Anstieg: Höhe der Oberkante relativ zur vorherigen Wolke (negativ = höher).
-// Wolken-Typen: normal, storm, rain, speed, ice (rutschig), crumble (zerfällt und kommt wieder).
+// Wolken-Typen: normal, storm, rain, speed, ice (rutschig), crumble (zerfällt und kommt wieder),
+//           spring (Federwolke: nur mit Cloudmonster ein Mega-Sprung).
 // Bewegung: { axis: 'x' | 'y', range, periodMs }.
 // element:  Index der Wolke, neben der ein Cloud-Element schwebt (nach aussen, nur mit Perfect).
 // exit:     Lücke für die erste Wolke des nächsten Abschnitts (ersetzt deren Wert). Nach einem
@@ -185,6 +186,21 @@ export const flights = {
       [110, -180, 's'],
     ],
   },
+  // Federwolke: die hohe Wolke ist nur mit Cloudmonster erreichbar
+  l2_spring: {
+    steps: [
+      [-60, -195, 'm', 'spring'],
+      [40, -440, 'm'],
+    ],
+  },
+  // Eis (Cloudultra), gleich danach Federwolke (Cloudmonster): zweimal wechseln
+  l2_ice_spring: {
+    steps: [
+      [-60, -195, 'm', 'ice'],
+      [110, -185, 'm', 'spring'],
+      [40, -440, 'm'],
+    ],
+  },
   l2_storm_chain: {
     steps: [
       [-60, -195, 's', 'storm'],
@@ -340,6 +356,13 @@ export const flights = {
     bolts: [
       [0, 2600, 0],
       [1, 2600, 1300],
+    ],
+  },
+  // Federwolke: höher als in Level 2, weil der Dash in der Luft zusätzlich Höhe bringt
+  l3_spring: {
+    steps: [
+      [-60, -195, 'm', 'spring'],
+      [40, -470, 'm'],
     ],
   },
   l3_climb_final: {

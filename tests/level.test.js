@@ -261,6 +261,36 @@ describe('Neue Hindernisse (R4)', () => {
     expect(iceClouds).toBeGreaterThan(0);
   });
 
+  it('Federwolke: die nächste Wolke ist nur mit Cloudmonster erreichbar (auch nicht im Flow oder mit Dash)', () => {
+    const S = cfg.cloud.spring;
+    // Flow: jeder Absprung Perfect × jumpFactor. Als Energie-Faktor auf perfectHold gerechnet.
+    const flow = cfg.flow.jumpFactor ** 2;
+    let springs = 0;
+    for (const def of [level2, level3]) {
+      const lvl = buildLevel(def);
+      lvl.clouds.forEach((c, i) => {
+        const next = lvl.clouds[i + 1];
+        if (c.type !== 'spring' || !next) return;
+        springs++;
+        const where = `Level ${def.level}, Wolke ${i}`;
+        const { speed, env } = jumpEnv(lvl, c);
+        // mit Cloudmonster: ohne Perfect schaffbar
+        const monster = easiestJumpDir(cloudBox(c), cloudBox(next), speed, cfg, env);
+        expect(['tap', 'shortHold', 'hold'], where).toContain(monster?.option.name);
+        // ohne Cloudmonster: weiche Wolke, auch mit Flow und Dash nicht
+        const dash = def.level === 3;
+        const soft = easiestJumpDir(cloudBox(c), cloudBox(next), speed, cfg, { ...env, bounce: S.softBounce * flow, dash });
+        expect(soft, `${where} ohne Cloudmonster: ${soft?.option.name}`).toBeNull();
+        // auch nicht direkt von der Wolke davor (an der Federwolke vorbei)
+        const prev = lvl.clouds[i - 1];
+        const p = jumpEnv(lvl, prev);
+        const around = easiestJumpDir(cloudBox(prev), cloudBox(next), p.speed, cfg, { ...p.env, bounce: p.env.bounce * flow, dash });
+        expect(around, `${where} von der Wolke davor: ${around?.option.name}`).toBeNull();
+      });
+    }
+    expect(springs).toBe(4);
+  });
+
   it('Eis, zerfallende und bewegte Wolken kommen vor', () => {
     const all = [level1, level2, level3].flatMap((d) => buildLevel(d).clouds);
     expect(all.some((c) => c.type === 'ice')).toBe(true);

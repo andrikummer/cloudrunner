@@ -45,7 +45,7 @@ export const de = {
 
   // Schuhe als Fähigkeiten
   abilities: {
-    monster: { name: 'Cloudmonster', ability: 'Mega-Federung', text: 'Perfect-Sprünge noch höher, Perfect-Fenster grösser.' },
+    monster: { name: 'Cloudmonster', ability: 'Mega-Federung', text: 'Federwolken schleudern dich hoch, Perfect-Sprünge noch höher.' },
     ultra: { name: 'Cloudultra', ability: 'Grip', text: 'Wind schiebt kaum, Sturmwolken halten länger, kein Rutschen.' },
     boom: { name: 'Cloudboom Strike', ability: 'Sprint-Dash', text: 'Shift oder E: kurzer Sprint, in der Luft einmal schräg nach oben.' },
     boomTouch: 'Dash-Knopf: kurzer Sprint, in der Luft einmal schräg nach oben.',
@@ -73,6 +73,8 @@ export const de = {
     ghost: 'Der Pace-Ghost läuft die Zielzeit. Sei vor ihm im Ziel!',
     ice: 'Eis! Ohne Grip rutschst du weg und springst kaum ab. Drücke Q für Cloudultra (Grip).',
     iceTouch: 'Eis! Ohne Grip rutschst du weg und springst kaum ab. Tippe auf den Schuh: Cloudultra (Grip).',
+    spring: 'Federwolke! Nur mit Cloudmonster schleudert sie dich hoch. Drücke Q zum Wechseln.',
+    springTouch: 'Federwolke! Nur mit Cloudmonster schleudert sie dich hoch. Tippe auf den Schuh.',
     bolt: 'Roter Zielpunkt: Gleich schlägt der Blitz ein. Ausweichen!',
     crumble: 'Rissige Wolken zerfallen kurz nach der Landung. Nicht stehen bleiben!',
     collapse: 'Unter dir zerfällt die Welt. Klettere weiter nach oben, sonst holt sie dich ein!',
@@ -136,6 +138,8 @@ export const de = {
     collapsed: 'Vom Zerfall erwischt',
     go: 'Los!',
     slip: 'Kein Halt!',
+    spring: 'Mega-Federung!',
+    soft: 'Zu weich!',
   },
 
   pause: {

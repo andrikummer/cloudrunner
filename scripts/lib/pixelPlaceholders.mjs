@@ -73,6 +73,8 @@ const CLOUD_COLORS = {
   speed: { band: ['#ffffff', '#eef1ff', '#d3dbf4', '#a9b4dc', '#7d88bc'], outline: '#2a1d55', hi: '#ffffff' },
   ice: { band: ['#f4ffff', '#c8f4ff', '#8fdcf4', '#5ab4dc', '#3a86b4'], outline: '#14305a', hi: '#ffffff' },
   crumble: { band: ['#e8dcf0', '#c8b8d8', '#a090b8', '#7a6a98', '#5a4a78'], outline: '#2a1d40', hi: '#f6eefc' },
+  // Federwolke: Violett wie Cloudmonster
+  spring: { band: ['#f2ecff', '#d6c8ff', '#a995ff', '#7f68dc', '#5a44b0'], outline: '#22164f', hi: '#ffffff' },
 };
 
 /** Wolkenform aus Kreisen auf eine Fläche zeichnen (Füllfarbe egal, wird danach schattiert) */
@@ -151,6 +153,15 @@ function cloudImage(key, W, H, withLabel) {
       }
     }
   }
+  if (type === 'spring') {
+    // Pfeile nach oben (Lime wie das Stirnband)
+    for (let x0 = 22; x0 < w - 22; x0 += 34) {
+      for (let k = 0; k < 5; k++) {
+        for (const x of [x0 - k, x0 + k]) if (c.alpha(x, 32 + k)) c.set(x, 32 + k, k < 4 ? PAL.lime : PAL.limeDark);
+        for (const x of [x0 - k, x0 + k]) if (c.alpha(x, 38 + k)) c.set(x, 38 + k, k < 4 ? '#e8ffb0' : PAL.limeDark);
+      }
+    }
+  }
   if (type === 'storm') {
     for (let i = 0; i < Math.round(w / 40); i++) {
       const x = 12 + R() * (w - 24);
@@ -164,6 +175,16 @@ function cloudImage(key, W, H, withLabel) {
     for (let x = 10; x < w - 10; x += 7 + Math.floor(R() * 6)) {
       const len = 3 + Math.floor(R() * 5);
       for (let k = 0; k < len; k++) c.rect(x - (k < 2 ? 1 : 0), bottom + k, k < 2 ? 3 : 1, 1, k < len - 1 ? '#c8f4ff' : '#ffffff');
+    }
+  }
+  if (type === 'spring') {
+    // Sprungfedern unter der Wolke
+    for (let x = 18; x < w - 18; x += 30) {
+      for (let k = 0; k < 4; k++) {
+        const y = bottom - 3 + k * 2;
+        c.rect(x - 4, y, 9, 1, k % 2 ? '#8a8fb0' : '#e6e8f4');
+        c.rect(x - 4, y + 1, 9, 1, '#3a3d5c');
+      }
     }
   }
   if (type === 'rain') {

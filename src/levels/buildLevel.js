@@ -27,11 +27,13 @@ export function speedAt(level, y) {
 
 /** Bedingungen für einen Sprung ab Wolke a: Tempo, Wind, Rückfederung, Hindernisse, Dash */
 export function jumpEnv(level, a, cfg = gameConfig) {
+  // Federwolke: gerechnet wird mit Cloudmonster (Mega-Sprung, aber kein Dash)
+  const spring = a.type === 'spring';
   return {
     speed: speedAt(level, a.y),
     env: {
-      bounce: a.type === 'rain' ? cfg.cloud.rain.bounceFactor : 1,
-      dash: a.y <= level.dashFromY,
+      bounce: a.type === 'rain' ? cfg.cloud.rain.bounceFactor : spring ? cfg.cloud.spring.monsterBoost ** 2 : 1,
+      dash: !spring && a.y <= level.dashFromY,
       wind: level.wind,
       hazards: level.hazards,
     },

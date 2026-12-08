@@ -30,6 +30,7 @@ const CLOUD_TYPES = {
   speed: 'Speed-Wolke, weiss mit Akzentstreifen',
   ice: 'Eiswolke, rutschig, hellblau mit Eiszapfen',
   crumble: 'Zerfallende Wolke, mit Rissen',
+  spring: 'Federwolke, violett mit Sprungfedern (nur Cloudmonster federt hoch)',
 };
 const CLOUD_SIZES = { s: 256, m: 512, l: 768 };
 

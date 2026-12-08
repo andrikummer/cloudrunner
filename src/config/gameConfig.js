@@ -128,6 +128,10 @@ export const gameConfig = {
     // mindestens mit slideMin px/s weiter, Absprung nur mit slipJump × Tempo (kein Perfect,
     // kein Flow-Bonus, kein Dash in der Luft). So kommt man nur mit Grip über Eis.
     ice: { grip: 0.05, slideMin: 170, slipJump: 0.6 },
+    // Federwolke: nur Cloudmonster (Mega-Federung) federt hier hoch. Mit Cloudmonster zählt jeder
+    // Absprung mindestens monsterBoost × Sprungtempo, egal wie das Timing war. Mit anderen Schuhen
+    // kommt nur softBounce der Energie zurück (Tempo × √0,5 ≈ 0,71), auch im Flow.
+    spring: { monsterBoost: 1.5, softBounce: 0.5 },
     // Zerfallende Wolke: wackelt, fällt weg, kommt wieder
     crumble: { shakeMs: 450, fallMs: 700, respawnMs: 2600, fallGravity: 1400 },
   },
