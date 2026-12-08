@@ -3,7 +3,7 @@
 #
 # Einmalig nötig, im Repository unter Settings > Secrets and variables > Actions:
 #   SSH_PRIVATE_KEY   Inhalt von ~/.ssh/hostpoint_deploy
-#   SSH_KNOWN_HOSTS   Ausgabe von: ssh-keyscan sl203.web.hostpoint.ch
+#   SSH_KNOWN_HOSTS   Ausgabe von: ssh-keyscan sl203.web.hostpoint.ch (optional, sonst live abgefragt)
 #
 # DEPLOY_PATH muss der Ordner sein, den Hostpoint als Verzeichnis der Subdomain
 # on.andri-kummer.ch verwendet. Achtung: rsync --delete entfernt dort alles, was nicht
@@ -43,6 +43,11 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          # Fehlt das Secret, den Schlüssel von Hostpoint direkt abfragen
+          if ! grep -q "$SSH_HOST" ~/.ssh/known_hosts; then ssh-keyscan "$SSH_HOST" >> ~/.ssh/known_hosts; fi
+          if [ ! -s ~/.ssh/deploy_key ] || ! grep -q "PRIVATE KEY" ~/.ssh/deploy_key; then
+            echo "::error::Secret SSH_PRIVATE_KEY fehlt oder ist ungültig"; exit 1
+          fi
 
       - name: Hochladen
         run: |
