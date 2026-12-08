@@ -135,8 +135,11 @@ export const gameConfig = {
     perfect: 20,
     good: 8,
     feather: 2,
-    durationMs: 5000,
-    speedFactor: 1.3,
+    durationMs: 6000,
+    // im Turm nur wenig schneller, sonst schiesst Nimbus über die Wolken hinaus
+    speedFactor: 1.15,
+    // Super-Federung: im Flow zählt jeder Absprung als Perfect und federt zusätzlich stärker
+    jumpFactor: 1.22,
     scoreFactor: 2,
     // Kräftigere Farben im Flow-Modus (0 = unverändert)
     saturation: 0.75,
@@ -155,7 +158,8 @@ export const gameConfig = {
     // Cloudultra, Grip: Wind wirkt schwächer, Sturmwolken halten länger, kein Rutschen (Eis, ab R4)
     ultra: { windFactor: 0.35, stormFactor: 1.7, tint: 0xff9f50 },
     // Cloudboom Strike, Sprint-Dash: kurzer Sprint ohne Schwerkraft, einmal pro Sprung in der Luft
-    boom: { dashSpeed: 950, dashMs: 210, cooldownMs: 1100, tint: 0xd4ff3a },
+    // In der Luft geht der Dash schräg nach oben (airDashRise px/s), am Boden waagrecht
+    boom: { dashSpeed: 950, airDashRise: 560, dashMs: 210, cooldownMs: 1100, tint: 0xd4ff3a },
   },
 
   // Einsammeln
@@ -180,7 +184,7 @@ export const gameConfig = {
   finish: { slowdownMs: 900, completeDelayMs: 1500 },
 
   score: {
-    perMeter: 1,
+    perMeter: 5,
     feather: 10,
     good: 50,
     perfect: 100,
@@ -192,21 +196,25 @@ export const gameConfig = {
 
   // Sterne: 2 und 3 Sterne ab Punktgrenze, 3 Sterne zusätzlich nur mit allen Cloud-Elementen
   stars: {
-    1: { two: 5000, three: 7200 },
+    1: { two: 4500, three: 6500 },
     2: { two: 6200, three: 8800 },
     3: { two: 8000, three: 11500 },
   },
 
   camera: {
-    // Horizontal: Nimbus etwas links der Mitte, Blick in Laufrichtung
-    screenX: 0.42,
-    lookAhead: 170,
+    // Horizontal: Nimbus in der Mitte, kleiner Blick in Laufrichtung (Turm: Weg wechselt die Richtung)
+    screenX: 0.5,
+    lookAhead: 120,
     lookAheadLerp: 0.04,
     lerpX: 0.18,
     // Weiche vertikale Verfolgung: die Kamera richtet sich nach der letzten Wolke
     lerpY: 0.06,
     // Ziel-Höhe der Wolkenoberkante auf dem Bildschirm (Anteil der Höhe)
-    groundScreenY: 0.64,
+    groundScreenY: 0.7,
+    // Beim Fallen bleibt Nimbus höchstens so tief im Bild (Anteil der Höhe)
+    fallScreenY: 0.82,
+    // So weit unter der letzten Wolke, auf der Nimbus stand, verliert man ein Leben
+    fallKill: 900,
     // Totzone: kleine Höhenunterschiede bewegen die Kamera nicht
     deadzoneHeight: 90,
     // Nimbus bleibt mindestens so weit vom oberen Rand entfernt
@@ -278,8 +286,8 @@ export const gameConfig = {
   },
 
   ghost: {
-    // Zielzeit in Sekunden für Level 3
-    targetTimeS: 100,
+    // Zielzeit in Sekunden für Level 3 (Turm: rund 1,6 s pro Wolke)
+    targetTimeS: 80,
     alpha: 0.45,
     tint: 0xb8f4ff,
     // Bogenhöhe des Ghosts über Lücken
@@ -289,19 +297,18 @@ export const gameConfig = {
   // Tempowechsel zwischen Abschnitten: Anpassung pro Sekunde
   speedSmoothing: 1.5,
 
-  // Zerfall: Hinter Nimbus bricht die Welt zusammen (Druck, nicht stehen bleiben).
-  // Die Front läuft mit speedFactor × Level-Tempo und bleibt höchstens maxGap px zurück.
-  // Wer stehen bleibt, wird nach rund maxGap / (speedFactor × Tempo) Sekunden eingeholt:
-  // Level 1 ca. 6,8 s, Level 2 ca. 4,8 bis 5,4 s, Level 3 ca. 4,0 bis 4,5 s.
-  // Der Flow-Modus schützt nicht vor dem Zerfall, ist aber schneller als die Front.
+  // Zerfall: Unter Nimbus bricht die Welt zusammen und steigt nach (Druck, nicht stehen bleiben).
+  // Die Front steigt mit speed px/s und bleibt höchstens maxGap px unter den Füssen von Nimbus.
+  // Wer stehen bleibt, wird nach rund maxGap / speed Sekunden eingeholt:
+  // Level 1 ca. 7 s, Level 2 ca. 5,5 s, Level 3 ca. 4,7 s.
+  // Der Flow-Modus schützt nicht vor dem Zerfall, aber die Super-Federung bringt schnell Abstand.
   collapse: {
+    // speed: Steigtempo der Front in px/s. maxGap: höchstens so weit unter Nimbus (Füsse).
     levels: {
-      1: { speedFactor: 0.55, maxGap: 1300, warnGap: 700, startDelayMs: 6000 },
-      2: { speedFactor: 0.6, maxGap: 1250, warnGap: 650, startDelayMs: 2500 },
-      3: { speedFactor: 0.62, maxGap: 1300, warnGap: 650, startDelayMs: 2000 },
+      1: { speed: 70, maxGap: 520, warnGap: 300, startDelayMs: 6000 },
+      2: { speed: 85, maxGap: 500, warnGap: 290, startDelayMs: 2500 },
+      3: { speed: 100, maxGap: 500, warnGap: 290, startDelayMs: 2000 },
     },
-    // halbe Körperbreite von Nimbus: so nah darf die Kante kommen
-    bodyHalf: 34,
     depth: 12,
     // Pixel-Look: Blockhöhe der Kante, Pixelgrösse, maximaler Versatz der Zacken
     block: 16,
@@ -314,7 +321,7 @@ export const gameConfig = {
     debrisColor: 0x3a1f5c,
     cloudDebrisColor: 0xe9e4ff,
     debris: { perSecond: 38, cloudChance: 0.35, max: 140, lifeMs: 1100, gravity: 1500, lift: 180, spreadX: 90 },
-    // Warnung: rote Ränder links ab dieser Gefahr, leichtes Wackeln ab shakeFrom
+    // Warnung: rote Ränder unten ab dieser Gefahr, leichtes Wackeln ab shakeFrom
     shakeFrom: 0.75,
     shakeIntensity: 0.0025,
     startShakeMs: 380,
@@ -353,13 +360,15 @@ export const gameConfig = {
     cloud: { x: 560, y: 640, scale: 0.9 },
     launchMs: 650,
     ring: { radius: 190, ms: 520 },
-    // Bild 5: Wolkenmeer zieht vorbei, Zerfall rückt von links nach
-    floorY: 700,
-    floorSpeed: 240,
-    floorSpeedFinal: 420,
-    cloudiX: 640,
+    // Bild 5: kleiner Wolkenturm im Zickzack, der Zerfall steigt von unten nach.
+    // tower: Oberflächen der Wolken [x, y], unten beginnend. Cloudi landet auf der ersten.
+    tower: { clouds: [[600, 600], [880, 440], [600, 280]], scale: 0.6 },
     fallInMs: 520,
-    front: { fromX: -120, toX: 360, ms: 4200 },
+    hopMs: 520,
+    hopHeight: 110,
+    // Abstand der Sprünge zum Schluss
+    hopGapMs: 650,
+    front: { fromY: 720, toY: 615, ms: 4200, finalY: 470, finalMs: 2600 },
     shakeMs: 380,
     shakeIntensity: 0.006,
   },

@@ -1,8 +1,7 @@
 import { gameConfig } from '../config/gameConfig.js';
 import { Collectible } from '../objects/Collectible.js';
 
-const SPAWN_AHEAD = 400;
-const DESPAWN_BEHIND = 200;
+const MARGIN = 400;
 
 // Verwaltet die Sammelobjekte eines Levels: nur im Kamerabereich aktiv, gepoolt pro Art.
 // defs: [{ x, y, kind, id? }]. Eingesammelte bleiben eingesammelt (auch nach einem Sturz).
@@ -44,19 +43,22 @@ export class CollectibleField {
   }
 
   /** Gibt die in diesem Schritt eingesammelten Objekte zurück: [{ def, x, y }] */
-  update(now, viewLeft, viewRight, player) {
-    const from = viewLeft - DESPAWN_BEHIND;
-    const to = viewRight + SPAWN_AHEAD;
+  update(now, view, player) {
+    const from = view.x - MARGIN;
+    const to = view.right + MARGIN;
+    const top = view.y - MARGIN;
+    const bottom = view.bottom + MARGIN;
+    const outside = (x, y) => x < from || x > to || y < top || y > bottom;
     for (let i = this.active.length - 1; i >= 0; i--) {
       const o = this.active[i];
-      if (!o.collecting && (o.x < from || o.x > to)) {
+      if (!o.collecting && outside(o.def.x, o.def.y)) {
         this.release(o);
         this.active.splice(i, 1);
       }
     }
     for (const def of this.defs) {
       if (def.x > to) break;
-      if (def.x < from || def.collected || this.byDef.has(def)) continue;
+      if (outside(def.x, def.y) || def.collected || this.byDef.has(def)) continue;
       const o = this.obtain(def);
       this.byDef.set(def, o);
       this.active.push(o);

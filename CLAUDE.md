@@ -72,14 +72,21 @@ Wolken, Windböen statt Dauerwind.
       in JumpPhysics. Hindernis Schwebe-Aufwind (`hover`, fängt jeden Fall ab): Chunks l1_slam, l2_slam_storm,
       l3_slam_double. Test prüft mindestens 200 ms Spielraum.
 
-- [x] Zerfall (Druck nach vorne): `systems/CollapseFront.js` (Darstellung) und `systems/collapseLogic.js`
-      (reine Logik, Test `tests/collapse.test.js`), Werte in `gameConfig.collapse`. Front läuft mit
-      `speedFactor` × Level-Tempo, höchstens `maxGap` hinter Nimbus. Flow schützt nicht. HUD: rote Ränder
-      links und zerfallener Teil im Fortschrittsbalken. Level 1: Hinweis `collapse` (Tutorial `manual`, `trigger`).
+- [x] Turm statt Strecke (Dezember 2026): Level führen im Zickzack nach oben. Level-Dateien listen Abschnitte
+      aus `src/levels/flights.js` (Format dort beschrieben), `buildLevel.js` setzt sie zusammen. Richtung wechselt
+      pro Abschnitt. Fortschritt, Meter, Checkpoints, Ziel, Schuhkarton und Hinweise nach Höhe (`heightProgress`,
+      Stehen auf der Wolke). `easiestJumpDir` rechnet Sprünge in beide Richtungen (gespiegelt), auch aus dem Stand.
+      Windzonen haben ein Höhenband (`yTop`, `yBottom`), Aufwind hat Vorrang (`findZone`). Pace-Ghost folgt
+      `level.track` (`ghostAt`). Dash in der Luft schräg nach oben (`shoes.boom.airDashRise`).
+- [x] Zerfall von unten: `systems/CollapseFront.js` (Darstellung) und `systems/collapseLogic.js` (Logik, Test
+      `tests/collapse.test.js`), Werte in `gameConfig.collapse`. Front steigt mit `speed` px/s, höchstens `maxGap`
+      unter der Wolke, auf der Nimbus zuletzt stand. HUD: rote Ränder unten, zerfallener Teil im Fortschrittsbalken.
+- [x] Flow mit Super-Federung: im Flow zählt jeder Absprung als Perfect × `flow.jumpFactor` (`Player.superJump`).
 
 - [x] Prolog vor Level 1: `scenes/StoryScene.js`, Werte `gameConfig.story`, Texte `de.story`. Nur beim ersten
       Start von Level 1 (`SaveManager.storySeen`), Knopf «Story» auf dem Titel, `?debug=1&story=1`.
       Methoden der Bilder heissen `shotCity` usw.: nie gleich wie Eigenschaften der Szene (z. B. `this.drone`).
+      Bild 5 nutzt `CollapseFront` direkt (Front von unten, `front.y`). Ändert sich der Zerfall, Bild 5 mitprüfen.
 
 ## Prozess-Protokoll
 - `PROZESS.md` nach **jeder Arbeitssitzung** weiterführen: neue Sitzung unten anhängen (Datum,

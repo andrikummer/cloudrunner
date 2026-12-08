@@ -37,7 +37,9 @@ export class DebugOverlay {
     // Windzonen und Kollisionsflächen der Gewitterwolken
     const colors = { left: 0xff8a5b, right: 0x6ee7a0, up: 0x6fe3ff };
     for (const z of extra.wind || []) {
-      g.fillStyle(colors[z.dir], 0.12).fillRect(z.x, cam.scrollY, z.w, cam.height);
+      const top = z.yTop ?? cam.scrollY;
+      const bottom = z.yBottom ?? cam.scrollY + cam.height;
+      g.fillStyle(colors[z.dir], 0.12).fillRect(z.x, top, z.w, bottom - top);
     }
     const H = gameConfig.hazard;
     for (const h of extra.hazards || []) {

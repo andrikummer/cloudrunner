@@ -74,9 +74,9 @@ export class HUD {
     this.bannerY = this.touch ? 282 : 210;
     this.banner = scene.add.text(640, this.bannerY, '', textStyle(34, { color: '#ffd23f', stroke: INK, strokeThickness: 7 })).setOrigin(0.5).setAlpha(0);
 
-    // Zerfall: rote Ränder links, je näher die Front, desto stärker (Pixel-Stufen)
+    // Zerfall: rote Ränder unten, je näher die Front, desto stärker (Pixel-Stufen)
     this.collapseGlow = scene.add.graphics().setAlpha(0);
-    [72, 48, 24].forEach((w, i) => this.collapseGlow.fillStyle(gameConfig.collapse.edgeColor, 0.25 + i * 0.25).fillRect(0, 0, w, 720));
+    [72, 48, 24].forEach((h, i) => this.collapseGlow.fillStyle(gameConfig.collapse.edgeColor, 0.25 + i * 0.25).fillRect(0, 720 - h, 1280, h));
 
     // Roter Blitz am Bildrand
     this.hurtFlash = scene.add.graphics().setAlpha(0);

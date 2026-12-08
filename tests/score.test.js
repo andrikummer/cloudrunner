@@ -8,10 +8,11 @@ const S = gameConfig.score;
 describe('ScoreTracker', () => {
   it('zählt Distanz nur für neue Meter', () => {
     const s = new ScoreTracker(S);
-    expect(s.distance(100.7)).toBe(100);
+    const k = S.perMeter;
+    expect(s.distance(100.7)).toBe(100 * k);
     expect(s.distance(50)).toBe(0); // zurück am Checkpoint
-    expect(s.distance(120)).toBe(20);
-    expect(s.score).toBe(120);
+    expect(s.distance(120)).toBe(20 * k);
+    expect(s.score).toBe(120 * k);
   });
 
   it('vergibt Punkte für Sprünge, Federn, Elemente und Leben', () => {

@@ -1,6 +1,7 @@
 import { gameConfig } from '../config/gameConfig.js';
 import { AudioManager } from './AudioManager.js';
 import { reducedMotion } from './Motion.js';
+import { findZone } from './JumpPhysics.js';
 
 const W = gameConfig.wind;
 
@@ -35,8 +36,8 @@ export class WindSystem {
     };
   }
 
-  zoneAt(x) {
-    return this.zones.find((z) => x >= z.x && x <= z.x + z.w);
+  zoneAt(x, y) {
+    return findZone(this.zones, x, y);
   }
 
   /** Zeit im Böen-Takt: { on, warn } */
@@ -50,7 +51,7 @@ export class WindSystem {
   /** Liefert { vx, ay } für die Spielfigur und lässt Blätter fliegen */
   update(dt, player, cam, baseSpeed) {
     this.now += dt * 1000;
-    const zone = this.zoneAt(player.x);
+    const zone = this.zoneAt(player.x, player.y);
     const g = zone ? this.gust(zone) : { on: false };
     const target = g.on && zone.dir === 'right' ? W.horizontalSpeed : g.on && zone.dir === 'left' ? -W.horizontalSpeed : 0;
     this.vx += (target - this.vx) * Math.min(1, W.ramp * dt);
@@ -62,7 +63,7 @@ export class WindSystem {
     // Ankündigung: Blätter kurz vor und während jeder Böe (Aufwind: dauernd), nur in der Nähe
     const lead = (baseSpeed * W.warnMs) / 1000;
     for (const z of this.zones) {
-      const near = player.x >= z.x - lead && player.x <= z.x + z.w;
+      const near = player.x >= z.x - lead && player.x <= z.x + z.w + lead && (z.yTop === undefined || (player.y >= z.yTop - 200 && player.y <= z.yBottom + 250));
       if (!near) continue;
       const s = this.gust(z);
       if (!s.on && !s.warn) {

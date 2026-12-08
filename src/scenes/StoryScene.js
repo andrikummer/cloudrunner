@@ -20,7 +20,7 @@ const SHOT_FN = { city: 'shotCity', runners: 'shotRunners', drone: 'shotDrone', 
 const MONSTER_TINT = gameConfig.shoes.monster.tint;
 const SURFACE = gameConfig.cloud.surfaceOffset;
 
-// Prolog vor Level 1: Wie Cloudi über Zürich zu Beinen, Schuhen von On und dem Lauf
+// Prolog vor Level 1: Wie Cloudi über Zürich zu Beinen, Schuhen von On und dem Aufstieg
 // bis zum Sonnenaufgang kommt. Fünf Bilder mit Sprechblasen; Tippen springt weiter,
 // «Überspringen» oder Escape beendet den Prolog. Alles aus vorhandenen Assets gebaut,
 // neu ist nur die Lieferdrohne (story_drone).
@@ -118,7 +118,7 @@ export class StoryScene extends Phaser.Scene {
     this.drone = null;
     this.box = null;
     this.boxAttached = false;
-    this.floor = null;
+    this.towerClouds = null;
     this.front = null;
     this.cloud = null;
   }
@@ -483,7 +483,7 @@ export class StoryScene extends Phaser.Scene {
     this.at(shot.cues.caption, () => this.setCaption(T.shoes.caption2));
   }
 
-  /** 5: Über den Wolken. Hinter Cloudi beginnt der Zerfall: Los, laufen! */
+  /** 5: Über den Wolken. Unter Cloudi beginnt der Zerfall: Los, klettern! */
   shotCollapse(shot) {
     this.keep(this.add.image(640, 360, 'bg_l1_sky'));
     // Wolken weit hinten
@@ -491,28 +491,23 @@ export class StoryScene extends Phaser.Scene {
       const back = this.keep(this.add.image(x, y, 'cloud_normal_m').setScale(0.5).setAlpha(a).setDepth(2));
       if (!this.reduced) this.tween({ targets: back, x: x - 120, duration: shot.ms, ease: 'Linear' });
     }
-    // Wolkenmeer als Boden, zieht nach links (Cloudi läuft)
-    const span = 700;
-    const imgs = [];
-    for (let i = -1; i < 3; i++) imgs.push(this.keep(this.add.image(i * span + 320, ST.floorY, 'cloud_normal_l').setOrigin(0.5, 1).setDepth(10)));
-    this.floor = { imgs, span, speed: 0 };
-    const surface = ST.floorY - (imgs[0].height - SURFACE);
+    // Wolkenturm im Zickzack (wie die Level)
+    const tw = ST.tower;
+    this.towerClouds = tw.clouds.map(([x, surface]) => {
+      const img = this.keep(this.add.image(x, 0, 'cloud_normal_m').setOrigin(0.5, 1).setScale(tw.scale).setDepth(10));
+      img.y = surface + (img.height - SURFACE) * tw.scale;
+      return { img, x, surface };
+    });
+    const [first, ...rest] = this.towerClouds;
 
-    const c = this.makeCloudi(ST.cloudiX, -160, { texture: 'nimbus_fall' });
+    const c = this.makeCloudi(first.x, -160, { texture: 'nimbus_fall' });
     this.shoesOn = true;
     this.tween({
       targets: c,
-      y: surface,
+      y: first.surface,
       duration: ST.fallInMs,
       ease: 'Quad.In',
-      onComplete: () => {
-        AudioManager.sfx('sfx_land');
-        c.setTexture('nimbus_land');
-        this.at(120, () => {
-          c.play('nimbus_run');
-          this.floor.speed = this.reduced ? ST.floorSpeed / 2 : ST.floorSpeed;
-        });
-      },
+      onComplete: () => this.land(c),
     });
 
     let say;
@@ -522,18 +517,49 @@ export class StoryScene extends Phaser.Scene {
       this.front = new CollapseFront(this, 1, 0);
       this.keep(this.front.g);
       this.front.started = true;
-      this.front.x = ST.front.fromX;
-      this.tween({ targets: this.front, x: ST.front.toX, duration: ST.front.ms, ease: 'Sine.Out' });
+      this.front.y = ST.front.fromY;
+      this.tween({ targets: this.front, y: ST.front.toY, duration: ST.front.ms, ease: 'Sine.Out' });
     });
-    this.at(shot.cues.say, () => (say = this.bubble(c.x + 30, this.headTop() + 10, T.collapse.say, { width: 320 })));
+    this.at(shot.cues.say, () => (say = this.bubble(c.x - 60, this.headTop() + 10, T.collapse.say, { width: 320 })));
     this.at(shot.cues.caption, () => this.setCaption(T.collapse.caption2));
     this.at(shot.cues.final, () => {
       if (say) this.fadeOutObj(say);
-      this.floor.speed = ST.floorSpeedFinal;
       AudioManager.music('music_l1');
-      this.pop(640, 190, T.collapse.final, 54, UI.accentCss);
-      const claim = this.keep(this.add.text(640, 250, de.title.claim, textStyle(26, { stroke: UI.inkCss, strokeThickness: 6 })).setOrigin(0.5).setDepth(31).setAlpha(0));
+      this.pop(640, 130, T.collapse.final, 54, UI.accentCss);
+      const claim = this.keep(this.add.text(640, 186, de.title.claim, textStyle(26, { stroke: UI.inkCss, strokeThickness: 6 })).setOrigin(0.5).setDepth(31).setAlpha(0));
       this.tween({ targets: claim, alpha: 1, delay: 400, duration: 400 });
+      this.tween({ targets: this.front, y: ST.front.finalY, duration: ST.front.finalMs, ease: 'Sine.In' });
+      // Wolke für Wolke nach oben, dann aus dem Bild
+      rest.forEach((cl, i) => this.at(i * ST.hopGapMs, () => this.hop(c, cl.x, cl.surface)));
+      this.at(rest.length * ST.hopGapMs, () => {
+        AudioManager.sfx('sfx_perfect');
+        c.setTexture('nimbus_jump', 1);
+        this.tween({ targets: c, y: -400, duration: ST.launchMs * 1.6, ease: 'Quad.Out' });
+      });
+    });
+  }
+
+  land(c) {
+    AudioManager.sfx('sfx_land');
+    c.setTexture('nimbus_land');
+    this.at(120, () => c.setTexture('nimbus_run', gameConfig.anims.idleFrame));
+  }
+
+  /** Sprung im Bogen auf eine andere Wolke */
+  hop(c, x, surface) {
+    AudioManager.sfx('sfx_jump');
+    c.setTexture('nimbus_jump', 1).setFlipX(x < c.x);
+    const peak = Math.min(c.y, surface) - ST.hopHeight;
+    this.tween({ targets: c, x, duration: ST.hopMs, ease: 'Linear' });
+    this.tween({
+      targets: c,
+      y: peak,
+      duration: ST.hopMs / 2,
+      ease: 'Quad.Out',
+      onComplete: () => {
+        c.setTexture('nimbus_fall');
+        this.tween({ targets: c, y: surface, duration: ST.hopMs / 2, ease: 'Quad.In', onComplete: () => this.land(c) });
+      },
     });
   }
 
@@ -542,15 +568,7 @@ export class StoryScene extends Phaser.Scene {
     if (this.boxAttached && this.box && this.drone) {
       this.box.setPosition(this.drone.x, this.drone.y + ST.drone.hookY + this.box.displayHeight / 2).setRotation(this.drone.rotation);
     }
-    let clouds = [];
-    if (this.floor) {
-      const { imgs, span } = this.floor;
-      for (const img of imgs) {
-        img.x -= this.floor.speed * dt;
-        if (img.x < -span) img.x += span * imgs.length;
-      }
-      clouds = imgs.map((img) => ({ left: img.x - img.width / 2, right: img.x + img.width / 2, surface: img.y - (img.height - SURFACE) }));
-    }
+    const clouds = (this.towerClouds || []).map((t) => ({ left: t.x - t.img.displayWidth / 2, cloudW: t.img.displayWidth, surface: t.surface }));
     if (this.front) this.front.draw(dt, time, clouds, this.reduced);
   }
 }
