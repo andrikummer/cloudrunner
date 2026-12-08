@@ -4,7 +4,7 @@ import { de } from '../i18n/de.js';
 import { AudioManager } from '../systems/AudioManager.js';
 import { DEBUG } from '../systems/Debug.js';
 import { reducedMotion } from '../systems/Motion.js';
-import { toLevelSelect } from '../systems/Nav.js';
+import { playStory, toLevelSelect } from '../systems/Nav.js';
 import { nimbusOrigin } from '../systems/animations.js';
 import { SaveManager } from '../systems/SaveManager.js';
 import { Button } from '../ui/Button.js';
@@ -64,6 +64,8 @@ export class TitleScene extends Phaser.Scene {
       height: 50,
       fontSize: 19,
     });
+    // Prolog nochmals ansehen
+    new Button(this, 130, 122, de.story.replay, () => playStory(this, 'title'), { primary: false, width: 210, height: 50, fontSize: 19 });
 
     if (DEBUG) {
       const m = this.registry.get('manifest');

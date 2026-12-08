@@ -2,7 +2,7 @@
 
 Automatisch erzeugt von `scripts/build-assets.mjs`. Nicht von Hand bearbeiten.
 
-Stand: 10 von 90 Assets sind eigene Dateien.
+Stand: 10 von 91 Assets sind eigene Dateien.
 
 Eigene Datei einbinden: Datei mit dem Schlüssel als Namen in `public/assets/final/` legen,
 z. B. `public/assets/final/feather.png`, dann `npm run assets` (läuft bei `npm run dev` automatisch).
@@ -72,6 +72,7 @@ Spritesheets: alle Frames in einer Reihe nebeneinander, von links nach rechts.
 | icon_shoe_ultra | icon_shoe_ultra.png / webp / jpg / svg | 64 × 64 |  | Platzhalter | Schuh-Symbol Cloudultra (Grip) |
 | icon_shoe_boom | icon_shoe_boom.png / webp / jpg / svg | 64 × 64 |  | Platzhalter | Schuh-Symbol Cloudboom Strike (Sprint-Dash) |
 | pickup_shoe | pickup_shoe.png / webp / jpg / svg | 64 × 64 |  | Platzhalter | Schuhkarton zum Einsammeln (neuer Schuh) |
+| story_drone | story_drone.png / webp / jpg / svg | 256 × 64 | 2 à 128 × 64 | Platzhalter | Lieferdrohne für den Prolog, 2 Bilder: Rotoren drehen |
 | particle_spark | particle_spark.png / webp / jpg / svg | 16 × 16 |  | Platzhalter | Funken-Partikel |
 | particle_rain | particle_rain.png / webp / jpg / svg | 8 × 24 |  | Platzhalter | Regentropfen-Partikel |
 | particle_leaf | particle_leaf.png / webp / jpg / svg | 24 × 24 |  | Platzhalter | Blatt-Partikel (Windwarnung) |

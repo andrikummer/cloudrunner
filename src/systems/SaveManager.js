@@ -11,6 +11,8 @@ function emptyState() {
     // freigeschaltete Schuhe und der getragene
     shoes: ['monster'],
     shoe: 'monster',
+    // Prolog vor Level 1 schon gesehen (oder übersprungen)
+    storySeen: false,
     levels: {
       1: { unlocked: true, best: 0, stars: 0, elements: [] },
       2: { unlocked: false, best: 0, stars: 0, elements: [] },
@@ -32,6 +34,7 @@ function load() {
       for (const n of [1, 2, 3]) state.levels[n] = { ...state.levels[n], ...((saved.levels || {})[n] || {}) };
       if (Array.isArray(saved.shoes)) state.shoes = [...new Set(['monster', ...saved.shoes])];
       if (state.shoes.includes(saved.shoe)) state.shoe = saved.shoe;
+      state.storySeen = saved.storySeen === true;
     }
   } catch {
     /* kein Speicher verfügbar oder beschädigt: Standardwerte */
@@ -98,6 +101,15 @@ export const SaveManager = {
     const s = load();
     if (!s.shoes.includes(key)) return;
     s.shoe = key;
+    persist();
+  },
+
+  storySeen() {
+    return !!load().storySeen;
+  },
+
+  setStorySeen() {
+    load().storySeen = true;
     persist();
   },
 

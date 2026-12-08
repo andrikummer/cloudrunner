@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { gameConfig } from '../config/gameConfig.js';
 import { de } from '../i18n/de.js';
 import { AudioManager } from '../systems/AudioManager.js';
-import { hasLevel, introLevel, isUnlocked, toTitle } from '../systems/Nav.js';
+import { chooseLevel, hasLevel, isUnlocked, toTitle } from '../systems/Nav.js';
 import { SaveManager } from '../systems/SaveManager.js';
 import { Button } from '../ui/Button.js';
 import { soundToggle } from '../ui/SoundToggle.js';
@@ -134,6 +134,6 @@ export class LevelSelectScene extends Phaser.Scene {
       return;
     }
     AudioManager.sfx('sfx_click');
-    introLevel(this, card.n);
+    chooseLevel(this, card.n);
   }
 }

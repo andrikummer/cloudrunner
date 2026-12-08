@@ -806,6 +806,38 @@ function pickupShoe() {
   return c;
 }
 
+/** Lieferdrohne für den Prolog: Körper, zwei Arme mit Rotoren, Haken unten. Bild 0/1: Rotoren drehen */
+function storyDroneSheet(key, asset, withLabel) {
+  const fw = asset.frameWidth / S;
+  const fh = asset.frameHeight / S;
+  const sheet = new Canvas(fw * asset.frames, fh);
+  for (let f = 0; f < asset.frames; f++) {
+    const c = new Canvas(fw, fh);
+    // Arme und Rotor-Achsen
+    c.rect(8, 11, 48, 3, PAL.violet);
+    c.rect(11, 7, 2, 5, PAL.lav);
+    c.rect(51, 7, 2, 5, PAL.lav);
+    // Rotoren: breit oder schmal (Bewegungsunschärfe)
+    const w = f === 0 ? 18 : 8;
+    c.rect(12 - w / 2, 5, w, 2, PAL.lilac);
+    c.rect(52 - w / 2, 5, w, 2, PAL.lilac);
+    // Körper mit Licht und Kameraauge
+    c.rect(22, 10, 20, 9, PAL.deep);
+    c.rect(24, 9, 16, 2, PAL.violet);
+    c.rect(26, 13, 12, 3, PAL.night);
+    c.rect(29, 14, 2, 1, PAL.cyan);
+    c.rect(34, 14, 2, 1, PAL.cyan);
+    c.rect(40, 11, 2, 2, f === 0 ? PAL.red : PAL.pink);
+    // Haken für den Karton
+    c.rect(31, 19, 2, 6, PAL.lav);
+    c.rect(29, 24, 6, 2, PAL.lav);
+    c.outline(PAL.night);
+    if (withLabel && f === 0) label(c, key);
+    sheet.blit(c, f * fw, 0);
+  }
+  return sheet;
+}
+
 function particle(key) {
   if (key === 'particle_spark') {
     const c = new Canvas(8, 8);
@@ -836,6 +868,7 @@ export function buildPng(asset, withLabel) {
   let c;
   if (key.startsWith('nimbus_')) c = nimbusSheet(key, asset, withLabel);
   else if (key === 'thunder') c = thunderSheet(key, asset, withLabel);
+  else if (key === 'story_drone') c = storyDroneSheet(key, asset, withLabel);
   else if (key.startsWith('cloud_') && key !== 'cloud_element') c = cloudImage(key, W, H, withLabel);
   else {
     if (key === 'feather') c = feather();

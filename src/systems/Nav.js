@@ -29,6 +29,17 @@ export function introLevel(fromScene, level) {
   go(fromScene, 'LevelIntro', { level });
 }
 
+/** Prolog abspielen. next: 1 (danach Level 1) oder 'title' (danach zurück zum Titel) */
+export function playStory(fromScene, next = 1) {
+  go(fromScene, 'Story', { next });
+}
+
+/** Level 1 beim ersten Mal mit Prolog starten, sonst direkt mit Intro-Karte */
+export function chooseLevel(fromScene, level) {
+  if (level === 1 && !SaveManager.storySeen()) playStory(fromScene, 1);
+  else introLevel(fromScene, level);
+}
+
 export function toLevelSelect(fromScene, focus) {
   go(fromScene, 'LevelSelect', { focus });
 }

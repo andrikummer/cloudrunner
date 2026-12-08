@@ -253,7 +253,30 @@ Laut Auftrag sollen die finalen Grafiken von mir stammen.
 **Abweichung vom Auftrag:** Zusätzliche Mechanik, nicht im ursprünglichen Auftrag. Mein Wunsch nach mehr Druck und Schwierigkeit.
 
 **Offene Punkte (neu):**
-- `npm test` und `npm run build` auf dem Mac ausführen.
+- ~~`npm test` auf dem Mac ausführen~~: erledigt am 08.12.2026, 7 Testdateien mit 81 Tests grün (Vitest 5.1.1).
+- `npm run build` auf dem Mac ausführen.
 - Zerfall selbst spielen: Ist der Druck zu stark oder zu schwach? Einstellbar in `gameConfig.collapse` (`speedFactor`, `maxGap`, `startDelayMs`).
 - Eigener Ton für den Zerfall (bisher Donner, tiefer abgespielt).
 - Der Demo-Build auf on.andrikummer.ch (nur Level 1) enthält den Zerfall erst nach `npm run build:demo` und erneutem Hochladen.
+
+**Nachtrag 08.12.2026, Nachmittag: Tests und Word-Dokumente**
+
+- **Meine Anweisung:** `npm test` ausführen, danach GDD und Prozessdokument (Word) mit dem neuen Stand ergänzen. Die Figur heisst in den Dokumenten Cloudi.
+- **Umsetzung (Claude Code):** `npm test` auf dem Mac: 7 Testdateien, 81 Tests grün. In beiden Word-Dokumenten «Nimbus» durch «Cloudi» ersetzt (im Code heisst die Figur weiterhin `nimbus`, im Spiel erscheint der Name nicht). Bildlegenden präzisiert: Figur von mir gezeichnet (Einzelpose und vier Laufbilder), Laufzyklus mit 8 Bildern und Posen für Sprung, Fall, Landung und Treffer von Claude Code daraus zusammengesetzt. Im Prozessdokument neues Kapitel 4.5 «Testen und Sichern» (Probleme und Lösungen ist jetzt 4.6), Log-Zeile 25.11. (GDD auf einer Seite) ergänzt, Zeile 08.12. um Tests, Git und Upload-Ablauf erweitert.
+- **Daten im Log:** Nur echte Arbeitstage eingetragen (24.11., 25.11., 30.11., 08.12.), belegt durch Dateidaten.
+- **Offen:** KI-Spalte der Log-Zeile 25.11. ausfüllen (gelb markiert). Der Upload-Ablauf (`.github/workflows/deploy.yml`) nennt `on.andri-kummer.ch`, die Demo liegt unter `on.andrikummer.ch`: Adresse prüfen.
+
+**Nachtrag 08.12.2026, Nachmittag: Prolog (Cutscene vor Level 1)**
+
+- **Meine Anweisung:** Eine kurze Cutscene vor dem ersten Level. Sie soll zeigen, wo wir sind, den Bezug zu On herstellen und erklären, wie Cloudi in die Wolken kommt. Kreativ, lustig und kurz.
+- **Story (Vorschlag von Claude Code):** Fünf Bilder, rund 40 Sekunden.
+  1. Zürich, 21:47 Uhr: Cloudi treibt gelangweilt über den Dächern, noch ohne Beine (nur der Kopf).
+  2. Unten am See laufen Läufer:innen. Cloudi denkt an die Wolken-Sohle der Schuhe: «Ich BIN eine Wolke! Warum laufe ICH nicht?»
+  3. Eine Lieferdrohne mit einem Schuhkarton von On gerät in eine Windböe, der Karton fällt Cloudi auf den Kopf (BONK). Die Drohne: «Zugestellt. Bitte bewerten Sie Ihre Lieferung.»
+  4. Im Karton: Cloudmonster. Cloudi wachsen Beine, die Schuhe werden lila, erster Perfect-Sprung von der federnden Wolke.
+  5. Über den Wolken: Hinter Cloudi beginnt der Zerfall. «Lauf bis zum Sonnenaufgang!» und «Mit On hebst du ab.» Danach folgt die Karte von Level 1.
+- **Umsetzung (Claude Code):** Neue Szene `src/scenes/StoryScene.js`, Werte in `gameConfig.story`, Texte in `de.story`. Kommt nur beim ersten Start von Level 1 von selbst (`SaveManager.storySeen`), «Fortschritt löschen» zeigt sie wieder. Tippen oder Leertaste springt zum nächsten Bild, «Überspringen» oder Escape beendet. Knopf «Story» auf dem Titelbild spielt den Prolog nochmals. Im Debug-Modus startet `?story=1` den Prolog direkt. Gebaut aus vorhandenen Grafiken (Hintergründe Level 1, Wolken, Figur, Schuhkarton, Schuhkarte) und dem Zerfall aus dem Spiel. Cloudi ohne Beine: Die Figur wird oben beschnitten, die Beine «wachsen», indem der Beschnitt aufgeht. Neu ist nur ein Platzhalter für die Lieferdrohne (`story_drone`, 2 Bilder).
+- **Tests:** Neue Datei `tests/story.test.js` (jedes Bild hat Werte und Untertitel, Gesamtdauer höchstens 45 s, Sprechblasen sind fertig getippt, bevor das Bild wechselt, Textregeln) und ein Test für das Speichern von `storySeen`. 8 Testdateien, 87 Tests grün. `npm run build` läuft durch. Im Browser alle fünf Bilder, Überspringen, den Ablauf mit leerem Spielstand (Prolog, danach Intro-Karte, beim zweiten Mal direkt Intro-Karte) und den Knopf «Story» (zurück zum Titel) geprüft.
+- **Probleme und Lösungen:** Die Methoden für Bild 3 und 4 hiessen `drone` und `shoes`, gleich wie Eigenschaften der Szene. Der Ablauf brach beim dritten Bild ab. Umbenannt in `shotDrone` usw. Sprechblasen und BONK-Schrift überdeckten sich: Positionen angepasst, alte Blasen werden ausgeblendet.
+- **Abweichung vom Auftrag:** Zusätzliche Szene, nicht im ursprünglichen Auftrag. Mein Wunsch.
+- **Offen:** Story selbst anschauen: Gefällt der Humor, ist das Tempo gut? Eigene Grafik für die Drohne zeichnen (`public/assets/final/story_drone.png`, 256 × 64, 2 Bilder). Kapitel 4 «Geschichte und Szenario» im GDD und das Prozessdokument um den Prolog ergänzen.

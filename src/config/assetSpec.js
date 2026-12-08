@@ -94,6 +94,9 @@ export const assetSpec = [
   img('icon_shoe_boom', 64, 64, 'Schuh-Symbol Cloudboom Strike (Sprint-Dash)'),
   img('pickup_shoe', 64, 64, 'Schuhkarton zum Einsammeln (neuer Schuh)'),
 
+  // Cutscene vor Level 1 (Prolog)
+  sheet('story_drone', 128, 64, 2, 'Lieferdrohne für den Prolog, 2 Bilder: Rotoren drehen'),
+
   // Partikel
   img('particle_spark', 16, 16, 'Funken-Partikel'),
   img('particle_rain', 8, 24, 'Regentropfen-Partikel'),

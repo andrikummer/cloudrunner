@@ -80,6 +80,17 @@ describe('SaveManager', () => {
     expect(S.currentShoe()).toBe('boom');
   });
 
+  it('merkt sich, dass der Prolog gesehen wurde, und vergisst es beim Zurücksetzen', async () => {
+    const storage = memoryStorage();
+    let S = await freshSaveManager(storage);
+    expect(S.storySeen()).toBe(false);
+    S.setStorySeen();
+    S = await freshSaveManager(storage);
+    expect(S.storySeen()).toBe(true);
+    S.reset();
+    expect(S.storySeen()).toBe(false);
+  });
+
   it('ignoriert beschädigte Daten', async () => {
     const storage = memoryStorage();
     storage.setItem('cloudRunner.v1', '{kaputt');

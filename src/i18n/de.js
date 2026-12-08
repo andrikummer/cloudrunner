@@ -81,6 +81,40 @@ export const de = {
     slamTouch: 'Aufwind über der Wolke! Tippe in der Luft auf den Pfeil nach unten: Sturzflug.',
   },
 
+  // Prolog vor Level 1
+  story: {
+    skip: 'Überspringen',
+    hint: 'Tippen oder Leertaste: weiter',
+    replay: 'Story',
+    city: {
+      caption: 'Zürich, 21:47 Uhr. Irgendwo über den Dächern.',
+      say: 'Treiben. Treiben. Noch mehr treiben. Wolkenleben ist sooo langweilig.',
+    },
+    runners: {
+      caption: 'Unten am See drehen Läufer:innen ihre Abendrunde.',
+      think: 'Moment. Die laufen auf Wolken?',
+      say: 'Ich BIN eine Wolke! Warum laufe ICH nicht?',
+    },
+    drone: {
+      caption: 'Eine Lieferdrohne summt heran. Fracht: ein Schuhkarton von On.',
+      gust: 'Dann kommt eine Windböe.',
+      bonk: 'BONK!',
+      drone: 'Zugestellt. Bitte bewerten Sie Ihre Lieferung.',
+      ouch: 'Au. Fünf Sterne.',
+    },
+    shoes: {
+      caption: 'Im Karton: ein Paar Cloudmonster. Und dann passiert etwas Seltsames.',
+      say: 'Moment. Ich habe BEINE?!',
+      caption2: 'Laufen wie auf Wolken. Wörtlich.',
+    },
+    collapse: {
+      caption: 'Über den Wolken. Ganz Zürich schläft.',
+      say: 'Äh. Ist das normal?',
+      caption2: 'Hinter Cloudi zerbröckelt die Nacht. Wer stehen bleibt, fällt.',
+      final: 'Lauf bis zum Sonnenaufgang!',
+    },
+  },
+
   hud: {
     perfect: 'Perfect',
     perfectStreak: (n) => `Perfect ×${n}`,

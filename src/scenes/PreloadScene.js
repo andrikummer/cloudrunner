@@ -82,10 +82,11 @@ export class PreloadScene extends Phaser.Scene {
 
   create() {
     createAnimations(this);
-    // ?assets=1 öffnet die Asset-Übersicht, im Debug-Modus startet ?level=N direkt ein Level, ?finale=1 das Finale
+    // ?assets=1 öffnet die Asset-Übersicht, im Debug-Modus startet ?level=N direkt ein Level, ?finale=1 das Finale, ?story=1 den Prolog
     const level = Number(urlFlag('level'));
     if (urlFlag('assets') === '1') this.scene.start('AssetTest');
     else if (DEBUG && urlFlag('finale') === '1') this.scene.start('Finale');
+    else if (DEBUG && urlFlag('story') === '1') this.scene.start('Story', { next: 'title' });
     else if (DEBUG && level) this.scene.start('Game', { level });
     else this.scene.start('Title');
   }

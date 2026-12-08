@@ -12,7 +12,7 @@ const GROUPS = [
   ['cloud', (k) => (k.startsWith('cloud_') && k !== 'cloud_element') || k === 'thunder'],
   ['items', (k) => ['feather', 'cloud_element', 'old_shoe', 'checkpoint', 'finish'].includes(k)],
   ['bg', (k) => k.startsWith('bg_')],
-  ['menu', (k) => k.startsWith('title_') || k.startsWith('finale_') || k.startsWith('shoe_')],
+  ['menu', (k) => k.startsWith('title_') || k.startsWith('finale_') || k.startsWith('shoe_') || k.startsWith('story_')],
   ['hud', (k) => k.startsWith('icon_') || k.startsWith('particle_')],
   ['music', (k) => k.startsWith('music_')],
   ['sfx', (k) => k.startsWith('sfx_')],

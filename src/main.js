@@ -8,6 +8,7 @@ import { AssetTestScene } from './scenes/AssetTestScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { LevelSelectScene } from './scenes/LevelSelectScene.js';
 import { LevelIntroScene } from './scenes/LevelIntroScene.js';
+import { StoryScene } from './scenes/StoryScene.js';
 import { GameScene } from './scenes/GameScene.js';
 import { HudScene } from './scenes/HudScene.js';
 import { PauseScene } from './scenes/PauseScene.js';
@@ -39,7 +40,7 @@ const game = new Phaser.Game({
   input: { activePointers: 3 },
   pixelArt: gameConfig.pixelArt,
   render: { powerPreference: 'high-performance' },
-  scene: [BootScene, PreloadScene, AssetTestScene, TitleScene, LevelSelectScene, LevelIntroScene, GameScene, HudScene, PauseScene, GameOverScene, LevelCompleteScene, FinaleScene, SettingsScene],
+  scene: [BootScene, PreloadScene, AssetTestScene, TitleScene, LevelSelectScene, StoryScene, LevelIntroScene, GameScene, HudScene, PauseScene, GameOverScene, LevelCompleteScene, FinaleScene, SettingsScene],
 });
 
 AudioManager.init(game);

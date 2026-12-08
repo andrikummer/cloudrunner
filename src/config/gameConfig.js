@@ -320,6 +320,50 @@ export const gameConfig = {
     startShakeMs: 380,
   },
 
+  // Prolog: Cutscene vor Level 1 (StoryScene). Fünf Bilder, Tippen springt zum nächsten.
+  // cues: Zeitpunkte in ms ab Beginn des Bildes.
+  story: {
+    shots: {
+      city: { ms: 6200, cues: { say: 900 } },
+      runners: { ms: 7400, cues: { think: 900, say: 3900 } },
+      drone: { ms: 9400, cues: { gust: 2300, drop: 3100, drone: 4300, ouch: 6200 } },
+      shoes: { ms: 8600, cues: { open: 600, legs: 1700, say: 2400, crouch: 5200, launch: 5700, caption: 6000 } },
+      collapse: { ms: 9000, cues: { rumble: 1700, say: 2600, caption: 4100, final: 6200 } },
+    },
+    inputDelayMs: 450,
+    fadeMs: 350,
+    // schwarze Balken oben und unten (Kino-Look)
+    letterbox: 64,
+    // Schreibmaschinen-Effekt der Sprechblasen
+    typeMs: 26,
+    bubbleWidth: 400,
+    cloudiScale: 2,
+    // Ohne Beine: nur die oberen Pixel des Frames zeigen (Kopf bis Unterkante Wolke)
+    headCropH: 76,
+    // Kopfmitte im Frame (Ursprung beim Schweben)
+    headCenterY: 44,
+    legsGrowMs: 650,
+    bob: { px: 10, ms: 1500, tilt: 0.12 },
+    pan: { px: 220 },
+    runners: { count: 8, yMin: 590, yMax: 625, speedMin: 70, speedMax: 150 },
+    drone: { scale: 2, y: 190, flyInMs: 1700, hookY: 44, wobble: 0.35, fps: 16 },
+    boxFallMs: 420,
+    boxBounceMs: 700,
+    // Wolke unter Cloudi (Bild 3 und 4)
+    cloud: { x: 560, y: 640, scale: 0.9 },
+    launchMs: 650,
+    ring: { radius: 190, ms: 520 },
+    // Bild 5: Wolkenmeer zieht vorbei, Zerfall rückt von links nach
+    floorY: 700,
+    floorSpeed: 240,
+    floorSpeedFinal: 420,
+    cloudiX: 640,
+    fallInMs: 520,
+    front: { fromX: -120, toX: 360, ms: 4200 },
+    shakeMs: 380,
+    shakeIntensity: 0.006,
+  },
+
   // Tempo pro Level
   // speed = Höchsttempo beim Laufen (px/s)
   levels: {

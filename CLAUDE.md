@@ -77,6 +77,10 @@ Wolken, Windböen statt Dauerwind.
       `speedFactor` × Level-Tempo, höchstens `maxGap` hinter Nimbus. Flow schützt nicht. HUD: rote Ränder
       links und zerfallener Teil im Fortschrittsbalken. Level 1: Hinweis `collapse` (Tutorial `manual`, `trigger`).
 
+- [x] Prolog vor Level 1: `scenes/StoryScene.js`, Werte `gameConfig.story`, Texte `de.story`. Nur beim ersten
+      Start von Level 1 (`SaveManager.storySeen`), Knopf «Story» auf dem Titel, `?debug=1&story=1`.
+      Methoden der Bilder heissen `shotCity` usw.: nie gleich wie Eigenschaften der Szene (z. B. `this.drone`).
+
 ## Prozess-Protokoll
 - `PROZESS.md` nach **jeder Arbeitssitzung** weiterführen: neue Sitzung unten anhängen (Datum,
   Anweisungen, Umsetzung, Probleme und Lösungen, Abweichungen vom Auftrag, wer was gemacht hat)
