@@ -257,3 +257,10 @@ Laut Auftrag sollen die finalen Grafiken von mir stammen.
 - Zerfall selbst spielen: Ist der Druck zu stark oder zu schwach? Einstellbar in `gameConfig.collapse` (`speedFactor`, `maxGap`, `startDelayMs`).
 - Eigener Ton für den Zerfall (bisher Donner, tiefer abgespielt).
 - Der Demo-Build auf on.andrikummer.ch (nur Level 1) enthält den Zerfall erst nach `npm run build:demo` und erneutem Hochladen.
+
+## Sitzung 08.12.2026 (Teil 2): Veröffentlichung über GitHub zu Hostpoint
+
+- Neues Repository `andrikummer/cloudrunner`. Der Workflow «Zu Hostpoint hochladen» ersetzt GitHub Pages: Bei jedem Push auf `main` laufen `npm ci`, `npm test` und `npm run build`, danach lädt rsync per SSH `dist/` nach `www/on.andri-kummer.ch/` (Subdomain https://on.andri-kummer.ch).
+- Secret `SSH_PRIVATE_KEY` von mir eingetragen. Der Hostpoint-Schlüssel wird im Workflow selbst abgefragt, `SSH_KNOWN_HOSTS` ist optional.
+- Probleme: Der erste Upload scheiterte, weil das Secret fehlte, danach an der Prüfung des Hostpoint-Schlüssels. Gelöst durch die Abfrage im Workflow.
+- Claude kann direkt ins Repository pushen. Vor eigener Arbeit lokal `git pull` ausführen.
