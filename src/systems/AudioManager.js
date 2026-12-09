@@ -1,5 +1,6 @@
 import { gameConfig } from '../config/gameConfig.js';
 import { SaveManager } from './SaveManager.js';
+import { clampVolume } from '../ui/sliderMath.js';
 
 // Musik und Effekte mit getrennter Lautstärke (gespeichert). Musik startet erst,
 // wenn der Browser den Ton freigegeben hat (erste Interaktion), und wird weich überblendet.
@@ -80,7 +81,7 @@ export const AudioManager = {
 
   /** kind: 'music' oder 'sfx', value 0 bis 1 */
   setVolume(kind, value) {
-    const v = Math.round(Math.max(0, Math.min(1, value)) * 10) / 10;
+    const v = clampVolume(value);
     SaveManager.setSetting(kind === 'music' ? 'musicVolume' : 'sfxVolume', v);
     applyMusicVolume();
     return v;

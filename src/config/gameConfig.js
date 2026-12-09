@@ -432,6 +432,8 @@ export const gameConfig = {
     flowMusicRate: 1.08,
     flowMusicBoost: 1.25,
     pauseDuck: 0.4,
+    // Schritt der Knöpfe − und + neben den stufenlosen Reglern
+    volumeStep: 0.05,
     // Kurze Vibration bei Treffern (nur Geräte, die das unterstützen)
     hurtVibrateMs: 60,
   },

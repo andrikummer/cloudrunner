@@ -369,3 +369,9 @@ Laut Auftrag sollen die finalen Grafiken von mir stammen.
 - Selbst anhören: Passt die Zuordnung der Stücke? Tauschen geht über die Dateinamen in `public/assets/final/`.
 - Lizenz bei Artlist für die Abgabe bestätigen.
 - Bildlegenden im Prozessdokument zu den neuen Schuhgrafiken und zum Intro ergänzen, falls gewünscht.
+
+**Nachtrag 09.12.2026: Lautstärke stufenlos**
+
+- **Meine Anweisung:** Musik- und Effektlautstärke getrennt und stufenlos einstellen können.
+- **Umsetzung (Claude Code):** In den Einstellungen (Titel und Pause) gab es schon zwei getrennte Werte, aber nur in 10-%-Schritten mit − und +. Jetzt sind es Schieberegler: Leiste antippen oder den Knopf ziehen, daneben die Anzeige in Prozent. − und + bleiben für feine Schritte (5 %, `gameConfig.audio.volumeStep`). Gespeichert wird auf ganze Prozent genau. Die Musik ändert sich beim Ziehen sofort hörbar, der Probeton für die Effekte kommt erst beim Loslassen. Rechnung in `src/ui/sliderMath.js`, Test `tests/slider.test.js`.
+- **Geprüft:** 92 Tests grün, Build läuft. Im Browser gezogen und angetippt: Werte wie 32 % werden gespeichert.
