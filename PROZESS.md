@@ -375,3 +375,10 @@ Laut Auftrag sollen die finalen Grafiken von mir stammen.
 - **Meine Anweisung:** Musik- und Effektlautstärke getrennt und stufenlos einstellen können.
 - **Umsetzung (Claude Code):** In den Einstellungen (Titel und Pause) gab es schon zwei getrennte Werte, aber nur in 10-%-Schritten mit − und +. Jetzt sind es Schieberegler: Leiste antippen oder den Knopf ziehen, daneben die Anzeige in Prozent. − und + bleiben für feine Schritte (5 %, `gameConfig.audio.volumeStep`). Gespeichert wird auf ganze Prozent genau. Die Musik ändert sich beim Ziehen sofort hörbar, der Probeton für die Effekte kommt erst beim Loslassen. Rechnung in `src/ui/sliderMath.js`, Test `tests/slider.test.js`.
 - **Geprüft:** 92 Tests grün, Build läuft. Im Browser gezogen und angetippt: Werte wie 32 % werden gespeichert.
+
+**Nachtrag 09.12.2026: Musik Level 1 ab dem Drop**
+
+- **Meine Anweisung:** Der Soundtrack von Level 1 soll eher beim Drop beginnen, der Anfang ist zu langsam.
+- **Umsetzung (Claude Code):** Den Drop in «Orb» über den Verlauf von Bass und Lautstärke gesucht: Ab 56,88 s bleibt die Energie dauerhaft hoch (bei 33 s gibt es nur einen einzelnen Schlag). Die Datei beginnt jetzt 20 ms vor dem Drop mit kurzem Einblenden, die Schleife springt wieder an den Drop. Lautstärke wie bei den anderen Stücken angeglichen. Neue Länge 3:20 statt 4:17. Original unverändert in `assets-src/music/`.
+- **Geprüft:** Die erste Sekunde liegt jetzt bei rund −13 dB statt −66 dB. 92 Tests grün, Build läuft.
+- **Offen:** Selbst anhören, ob der Einstieg passt (Startpunkt lässt sich verschieben).

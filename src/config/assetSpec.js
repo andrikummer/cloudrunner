@@ -106,7 +106,7 @@ export const assetSpec = [
   // Musik (Loops)
   // Musik: Lizenz über Artlist (artlist.io), Originale in assets-src/music/
   audio('music_title', 'Musik Titel, Levelauswahl, Prolog und Finale (Artlist: nuer self, «Waves»)', true),
-  audio('music_l1', 'Musik Level 1 (Artlist: Lance Conrad, «Orb»)', true),
+  audio('music_l1', 'Musik Level 1 (Artlist: Lance Conrad, «Orb», ab dem Drop bei 0:57)', true),
   audio('music_l2', 'Musik Level 2 (Artlist: Nic M, «Its In My Head»)', true),
   audio('music_l3', 'Musik Level 3 (Artlist: NAEMS, «In Your Face», Instrumental)', true),
 

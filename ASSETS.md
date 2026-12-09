@@ -80,7 +80,7 @@ Spritesheets: alle Frames in einer Reihe nebeneinander, von links nach rechts.
 | particle_rain | particle_rain.png / webp / jpg / svg | 8 × 24 |  | Platzhalter | Regentropfen-Partikel |
 | particle_leaf | particle_leaf.png / webp / jpg / svg | 24 × 24 |  | Platzhalter | Blatt-Partikel (Windwarnung) |
 | music_title | music_title.m4a | Loop |  | eigene Datei | Musik Titel, Levelauswahl, Prolog und Finale (Artlist: nuer self, «Waves») |
-| music_l1 | music_l1.m4a | Loop |  | eigene Datei | Musik Level 1 (Artlist: Lance Conrad, «Orb») |
+| music_l1 | music_l1.m4a | Loop |  | eigene Datei | Musik Level 1 (Artlist: Lance Conrad, «Orb», ab dem Drop bei 0:57) |
 | music_l2 | music_l2.m4a | Loop |  | eigene Datei | Musik Level 2 (Artlist: Nic M, «Its In My Head») |
 | music_l3 | music_l3.m4a | Loop |  | eigene Datei | Musik Level 3 (Artlist: NAEMS, «In Your Face», Instrumental) |
 | sfx_jump | sfx_jump.mp3 / ogg / wav | kurz |  | Platzhalter | Sprung |
