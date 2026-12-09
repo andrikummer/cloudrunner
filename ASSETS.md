@@ -2,7 +2,7 @@
 
 Automatisch erzeugt von `scripts/build-assets.mjs`. Nicht von Hand bearbeiten.
 
-Stand: 10 von 94 Assets sind eigene Dateien.
+Stand: 14 von 93 Assets sind eigene Dateien.
 
 Eigene Datei einbinden: Datei mit dem Schlüssel als Namen in `public/assets/final/` legen,
 z. B. `public/assets/final/feather.png`, dann `npm run assets` (läuft bei `npm run dev` automatisch).
@@ -79,11 +79,10 @@ Spritesheets: alle Frames in einer Reihe nebeneinander, von links nach rechts.
 | particle_spark | particle_spark.png / webp / jpg / svg | 16 × 16 |  | Platzhalter | Funken-Partikel |
 | particle_rain | particle_rain.png / webp / jpg / svg | 8 × 24 |  | Platzhalter | Regentropfen-Partikel |
 | particle_leaf | particle_leaf.png / webp / jpg / svg | 24 × 24 |  | Platzhalter | Blatt-Partikel (Windwarnung) |
-| music_title | music_title.mp3 / ogg / wav | Loop |  | Platzhalter | Musik Titel |
-| music_l1 | music_l1.mp3 / ogg / wav | Loop |  | Platzhalter | Musik Level 1 |
-| music_l2 | music_l2.mp3 / ogg / wav | Loop |  | Platzhalter | Musik Level 2 |
-| music_l3 | music_l3.mp3 / ogg / wav | Loop |  | Platzhalter | Musik Level 3 |
-| music_finale | music_finale.mp3 / ogg / wav | Loop |  | Platzhalter | Musik Finale |
+| music_title | music_title.m4a | Loop |  | eigene Datei | Musik Titel, Levelauswahl, Prolog und Finale (Artlist: nuer self, «Waves») |
+| music_l1 | music_l1.m4a | Loop |  | eigene Datei | Musik Level 1 (Artlist: Lance Conrad, «Orb») |
+| music_l2 | music_l2.m4a | Loop |  | eigene Datei | Musik Level 2 (Artlist: Nic M, «Its In My Head») |
+| music_l3 | music_l3.m4a | Loop |  | eigene Datei | Musik Level 3 (Artlist: NAEMS, «In Your Face», Instrumental) |
 | sfx_jump | sfx_jump.mp3 / ogg / wav | kurz |  | Platzhalter | Sprung |
 | sfx_land | sfx_land.mp3 / ogg / wav | kurz |  | Platzhalter | Landung |
 | sfx_spring | sfx_spring.mp3 / ogg / wav | kurz |  | Platzhalter | Ansteigender Timing-Ton beim Einfedern |

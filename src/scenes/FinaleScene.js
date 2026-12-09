@@ -98,7 +98,7 @@ export class FinaleScene extends Phaser.Scene {
     });
 
     this.input.keyboard.on('keydown-ESC', () => toTitle(this));
-    AudioManager.music('music_finale');
+    AudioManager.music('music_title');
     AudioManager.sfx('sfx_win');
   }
 

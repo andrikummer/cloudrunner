@@ -24,7 +24,7 @@ describe('assetSpec', () => {
       'icon_heart', 'icon_flow', 'icon_pause', 'icon_sound', 'particle_spark', 'particle_rain', 'particle_leaf',
       ...['normal', 'storm', 'rain', 'speed'].flatMap((t) => ['s', 'm', 'l'].map((s) => `cloud_${t}_${s}`)),
       ...[1, 2, 3].flatMap((n) => [`bg_l${n}_sky`, `bg_l${n}_far`, `bg_l${n}_mid`, `bg_l${n}_near`, `shoe_l${n}`, `music_l${n}`]),
-      'music_title', 'music_finale',
+      'music_title',
     ];
     for (const k of required) expect(keys.has(k), k).toBe(true);
   });

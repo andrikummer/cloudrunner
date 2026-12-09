@@ -9,9 +9,12 @@ import { popIn } from '../ui/overlay.js';
 import { textStyle } from '../ui/textStyle.js';
 
 const UI = gameConfig.ui;
+// Farben der Produktkarte (schlicht wie die Website von On)
+const ON = gameConfig.ui.onCard;
 const INPUT_DELAY_MS = 450; // schützt vor versehentlichem Überspringen
 
-// Kurze Karte vor jedem Level: Name, Stimmung, neues Element, Schuh des Levels.
+// Seite vor jedem Level: links Name, Ort, Stimmung und Neues, rechts der Schuh des Levels als
+// Produktkarte im Stil von On (helles Papier, schwarze Schrift, Schuh freigestellt, schwarzer Knopf).
 export class LevelIntroScene extends Phaser.Scene {
   constructor() {
     super('LevelIntro');
@@ -35,44 +38,66 @@ export class LevelIntroScene extends Phaser.Scene {
     const mid = this.add.image(0, 0, `bg_l${n}_mid`).setOrigin(0);
     this.add.image(0, 0, `bg_l${n}_near`).setOrigin(0).setAlpha(0.9);
     if (!reducedMotion()) this.tweens.add({ targets: mid, x: -160, duration: 14000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    // links abdunkeln, damit der Text gut lesbar ist
+    const shade = this.add.graphics();
+    shade.fillStyle(0x0b0616, 0.5).fillRect(0, 0, 1280, 720);
+    shade.fillGradientStyle(0x0b0616, 0x0b0616, 0x0b0616, 0x0b0616, 0.55, 0, 0.55, 0).fillRect(0, 0, 760, 720);
 
-    // Panel
-    const g = this.add.graphics();
-    g.fillStyle(0x000000, 0.45).fillRect(148, 148, 1000, 430);
-    g.fillStyle(UI.panel, 0.92).fillRoundedRect(140, 140, 1000, 430, UI.radius);
-    g.lineStyle(4, UI.accent, 0.9).strokeRoundedRect(140, 140, 1000, 430, UI.radius);
-
-    const L = 200;
+    // Links: Level im Stil einer Kampagne von On (gross, ruhig, viel Luft)
+    const L = 96;
     const items = [
-      this.add.text(L, 190, de.intro.level(n), textStyle(20, { color: UI.accentCss })),
-      this.add.text(L, 220, info.name, textStyle(60)),
-      this.add.text(L, 300, info.place, textStyle(22, { color: '#aab4e8', weight: '600' })),
-      this.add.text(L, 345, info.mood, textStyle(22, { weight: '500', color: '#e8ecff' })).setWordWrapWidth(500),
+      this.add.text(L, 150, de.intro.level(n).toUpperCase(), textStyle(16, { color: UI.accentCss })).setLetterSpacing(4),
+      this.add.text(L, 176, info.name, textStyle(82)),
+      this.add.text(L, 280, info.place, textStyle(24, { color: '#d7d9e6', weight: '600' })),
     ];
-    // «Neu»-Plakette
-    const tagY = 470;
-    const tag = this.add.graphics();
-    tag.fillStyle(UI.accent, 1).fillRoundedRect(L, tagY, 70, 32, UI.radius);
-    const tagText = this.add.text(L + 35, tagY + 16, de.intro.newLabel, textStyle(16, { color: UI.inkCss })).setOrigin(0.5);
-    const newText = this.add.text(L + 86, tagY + 16, info.newElement, textStyle(20, { weight: '600' })).setOrigin(0, 0.5).setWordWrapWidth(420);
-    items.push(tag, tagText, newText);
-
-    // Schuh
-    const R = 900;
-    const shoeImg = this.add.image(R, 300, `shoe_l${n}`).setScale(0.52);
+    const rule = this.add.graphics();
+    rule.fillStyle(0xffffff, 0.28).fillRect(L, 336, 470, 1);
     items.push(
-      this.add.text(R, 180, de.intro.shoeLabel, textStyle(16, { color: '#aab4e8', weight: '600' })).setOrigin(0.5),
-      shoeImg,
-      this.add.text(R, 432, shoe.name, textStyle(28)).setOrigin(0.5),
-      this.add.text(R, 466, shoe.category, textStyle(18, { color: '#ff8a5b' })).setOrigin(0.5),
-      this.add
-        .text(R, 502, `${de.intro.abilityLabel}: ${de.abilities[gameConfig.shoes.byLevel[n]].ability}`, textStyle(17, { color: UI.accentCss }))
-        .setOrigin(0.5),
+      rule,
+      this.add.text(L, 360, info.mood, textStyle(22, { weight: '500', color: '#eef0fa' })).setWordWrapWidth(480).setLineSpacing(4),
+      this.add.text(L, 470, de.intro.newLabel.toUpperCase(), textStyle(14, { color: '#aab0c8' })).setLetterSpacing(4),
     );
-    popIn(this, items, 45);
+    const dot = this.add.graphics();
+    dot.fillStyle(UI.accent, 1).fillRect(L, 503, 8, 8);
+    items.push(dot, this.add.text(L + 22, 494, info.newElement, textStyle(22, { weight: '700' })).setWordWrapWidth(460));
 
-    const hint = this.add.text(640, 630, de.common.tapToContinue, textStyle(24, { stroke: UI.inkCss, strokeThickness: 6 })).setOrigin(0.5);
-    this.tweens.add({ targets: hint, alpha: 0.35, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    // Rechts: Produktkarte wie auf der Website von On (helles Papier, schwarze Schrift, Schuh freigestellt)
+    const key = gameConfig.shoes.byLevel[n];
+    const ability = de.abilities[key];
+    const touch = this.sys.game.device.input.touch;
+    const abilityText = key === 'boom' && touch ? de.abilities.boomTouch : ability.text;
+    const C = { x: 690, y: 40, w: 500, h: 640, photoH: 268 };
+    const card = this.add.graphics();
+    card.fillStyle(0x000000, 0.35).fillRect(C.x + 8, C.y + 10, C.w, C.h);
+    card.fillStyle(ON.paper, 1).fillRect(C.x, C.y, C.w, C.h);
+    card.fillStyle(ON.photo, 1).fillRect(C.x, C.y, C.w, C.photoH);
+    const P = C.x + 28;
+    const shoeImg = this.add.image(C.x + C.w / 2, C.y + 150, `shoe_l${n}`).setScale(0.74);
+    const line = this.add.graphics();
+    line.fillStyle(ON.line, 1).fillRect(P, C.y + 452, C.w - 56, 1);
+    const marker = this.add.graphics();
+    marker.fillStyle(UI.accent, 1).fillRect(P, C.y + 470, 8, 8);
+    // Start-Knopf: schwarze Pille wie «In den Warenkorb»
+    const btn = this.add.graphics();
+    btn.fillStyle(ON.ink, 1).fillRoundedRect(P, C.y + C.h - 66, C.w - 56, 46, 23);
+    const btnText = this.add.text(C.x + C.w / 2, C.y + C.h - 43, de.common.tapToContinue, textStyle(18, { color: '#ffffff' })).setOrigin(0.5);
+    items.push(
+      card,
+      shoeImg,
+      this.add.text(P, C.y + 22, de.intro.shoeLabel.toUpperCase(), textStyle(13, { color: ON.greyCss })).setLetterSpacing(3),
+      this.add.text(P, C.y + C.photoH + 22, shoe.category.toUpperCase(), textStyle(14, { color: ON.greyCss })).setLetterSpacing(3),
+      this.add.text(P, C.y + C.photoH + 42, shoe.name, textStyle(40, { color: ON.inkCss })),
+      this.add.text(P, C.y + C.photoH + 98, shoe.text, textStyle(18, { color: ON.textCss, weight: '500' })).setWordWrapWidth(C.w - 56).setLineSpacing(3),
+      line,
+      this.add.text(P + 18, C.y + 466, de.intro.abilityLabel.toUpperCase(), textStyle(13, { color: ON.greyCss })).setLetterSpacing(3),
+      marker,
+      this.add.text(P, C.y + 488, ability.ability, textStyle(24, { color: ON.inkCss })),
+      this.add.text(P, C.y + 524, abilityText, textStyle(16, { color: ON.textCss, weight: '500' })).setWordWrapWidth(C.w - 56),
+      btn,
+      btnText,
+    );
+    popIn(this, items, 30);
+    if (!reducedMotion()) this.tweens.add({ targets: shoeImg, y: shoeImg.y - 6, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.InOut', delay: 900 });
 
     this.ready = false;
     this.time.delayedCall(INPUT_DELAY_MS, () => (this.ready = true));

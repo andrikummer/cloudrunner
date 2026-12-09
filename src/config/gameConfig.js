@@ -35,6 +35,8 @@ export const gameConfig = {
     flowColor: 0x3ef0ff,
     perfectColor: 0xffd23f,
     goodColor: 0x9be564,
+    // Produktkarte vor dem Level (Stil der Website von On)
+    onCard: { paper: 0xf5f5f2, photo: 0xe9e9e4, line: 0xd2d2cc, ink: 0x111111, inkCss: '#111111', textCss: '#3c3c42', greyCss: '#76767c' },
   },
 
   // Physik

@@ -40,11 +40,13 @@ export const AudioManager = {
 
   music(key) {
     if (!game || musicKey === key) return;
+    // Level-Musik wird erst vor dem Level geladen: noch nicht da, später nochmals aufrufen
+    if (!game.cache.audio.exists(key)) return;
     musicKey = key;
     boost = 1;
     duck = 1;
     const start = () => {
-      if (musicKey !== key || !game.cache.audio.exists(key)) return;
+      if (musicKey !== key || music?.key === key) return;
       const old = music;
       if (old) fadeTo(old, 0, A.crossfadeMs, () => old.destroy());
       music = sound().add(key, { loop: true, volume: 0 });

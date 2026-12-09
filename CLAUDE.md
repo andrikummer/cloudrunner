@@ -45,6 +45,9 @@ fiktiver Auftrag der Laufmarke On. Vollständiger Auftrag: `Claude-Code-Prompt_C
   Level frei (spart rund die Hälfte des Grafikspeichers). Im Spiel nur über den Schlüssel auf Assets zugreifen.
 - Keine Grafiken oder Logos von On oder anderen Marken. Keine Bilder aus dem Internet.
   Der Name «On» darf als Text vorkommen.
+- Musik: vier Stücke von Artlist (Lizenz über Artlist), Originale in `assets-src/music/` (nicht in Git),
+  fürs Web als `public/assets/final/music_*.m4a`. `music_lN` lädt erst vor dem Level (`AssetLoader`). Keine
+  eigene Musik mehr berechnen. Schuhgrafiken: echte Modelle von On nachgezeichnet in `scripts/lib/onShoes.mjs`.
 
 ## Meilensteine
 Erste Version (Meilensteine 1 bis 8 aus dem Auftrag) ist fertig (Version 1.0.0).

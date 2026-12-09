@@ -6,7 +6,7 @@
 // in public/assets/final/ legen, z. B. public/assets/final/feather.png
 
 export const IMAGE_EXT = ['png', 'webp', 'jpg', 'jpeg', 'svg'];
-export const AUDIO_EXT = ['mp3', 'ogg', 'wav'];
+export const AUDIO_EXT = ['mp3', 'ogg', 'm4a', 'wav'];
 
 const img = (key, width, height, desc, extra = {}) => ({ key, type: 'image', width, height, desc, ...extra });
 
@@ -104,11 +104,11 @@ export const assetSpec = [
   img('particle_leaf', 24, 24, 'Blatt-Partikel (Windwarnung)'),
 
   // Musik (Loops)
-  audio('music_title', 'Musik Titel', true),
-  audio('music_l1', 'Musik Level 1', true),
-  audio('music_l2', 'Musik Level 2', true),
-  audio('music_l3', 'Musik Level 3', true),
-  audio('music_finale', 'Musik Finale', true),
+  // Musik: Lizenz über Artlist (artlist.io), Originale in assets-src/music/
+  audio('music_title', 'Musik Titel, Levelauswahl, Prolog und Finale (Artlist: nuer self, «Waves»)', true),
+  audio('music_l1', 'Musik Level 1 (Artlist: Lance Conrad, «Orb»)', true),
+  audio('music_l2', 'Musik Level 2 (Artlist: Nic M, «Its In My Head»)', true),
+  audio('music_l3', 'Musik Level 3 (Artlist: NAEMS, «In Your Face», Instrumental)', true),
 
   // Soundeffekte
   audio('sfx_jump', 'Sprung'),

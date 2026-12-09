@@ -10,3 +10,6 @@ dist-demo
 
 # Hilfsdateien
 _len.mjs
+
+# Original-Musik (WAV, gross), umgewandelt nach public/assets/final/music_*.m4a
+assets-src/music/

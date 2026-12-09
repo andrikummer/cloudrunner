@@ -55,9 +55,9 @@ export const de = {
   },
 
   shoes: {
-    1: { name: 'Cloudmonster', category: 'Strasse', text: 'Maximale Dämpfung für lange Runden auf hartem Asphalt.' },
-    2: { name: 'Cloudultra', category: 'Trail', text: 'Gebaut für lange Distanzen auf wechselndem Untergrund.' },
-    3: { name: 'Cloudboom Strike', category: 'Wettkampf', text: 'Leicht und direkt, mit Speedboard für den Renntag.' },
+    1: { name: 'Cloudmonster', category: 'Strasse', text: 'Maximale Dämpfung mit extragrossen CloudTec-Elementen. Für lange Runden auf hartem Asphalt.' },
+    2: { name: 'Cloudultra', category: 'Trail', text: 'Für Ultra-Distanzen auf wechselndem Untergrund. Griffige Sohle, Zehenschutz und Schnellschnürung.' },
+    3: { name: 'Cloudboom Strike', category: 'Wettkampf', text: 'Rennschuh für den Marathon: leichter Strick-Schaft, Carbon-Speedboard für Tempo.' },
   },
 
   tutorial: {
@@ -185,7 +185,7 @@ export const de = {
     level: (n) => `Level ${n}`,
     newLabel: 'Neu',
     shoeLabel: 'Schuh des Levels',
-    abilityLabel: 'Fähigkeit',
+    abilityLabel: 'Fähigkeit im Spiel',
   },
 
   complete: {

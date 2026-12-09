@@ -4,6 +4,7 @@
 // Alles deterministisch (fester Zufalls-Seed pro Asset).
 
 import { Canvas, band, bayer, textWidth } from './pixel.mjs';
+import { drawOnShoe } from './onShoes.mjs';
 
 const S = 2; // Kunstpixel → Bildpixel
 
@@ -683,33 +684,19 @@ function finaleBg() {
   return c;
 }
 
-// Generischer Laufschuh, Seitenansicht. Keine Markenzeichen.
+// Schuh des Levels für Infokarte, Prolog und Abschluss: die echten Modelle von On (onShoes.mjs),
+// freigestellt mit weichem Schatten (passt auf helle und dunkle Flächen)
+const SHOE_BY_LEVEL = { 1: 'monster', 2: 'ultra', 3: 'boom' };
 function shoeCard(key) {
-  const n = Number(key.slice(-1));
-  const theme = {
-    1: { upper: '#2a2546', upper2: '#1a1226', trim: PAL.lime, sole: '#f6f7ff', soleH: 38, lace: '#ffffff' },
-    2: { upper: '#3f6b55', upper2: '#2e5040', trim: PAL.orange, sole: '#e0d8c8', soleH: 28, lace: '#ffe0b0', lugs: true },
-    3: { upper: '#f6f7ff', upper2: '#d3dbf4', trim: PAL.lime, sole: '#ffffff', soleH: 24, lace: PAL.lime, plate: true },
-  }[n];
   const c = new Canvas(300, 200);
-  for (let y = 0; y < 200; y++) for (let x = 0; x < 300; x++) c.set(x, y, band(['#3d2266', '#2a1d55', '#1d1640', '#130c2a'], (x * 0.4 + y) / 320, x, y));
-  glow(c, 150, 105, 120, '#6a4aa0', 0.4);
-  c.ellipse(150, 162, 115, 7, '#0b0616');
-  const shoe = new Canvas(300, 200);
-  const st = 150 - theme.soleH;
-  shoe.poly([[35, st], [260, st - 5], [276, st + 6], [270, 150], [55, 152], [33, st + 20]], theme.sole);
-  if (theme.lugs) for (let x = 50; x < 262; x += 17) shoe.rect(x, 151, 10, 6, PAL.ink);
-  shoe.poly([[39, st + 1], [36, st - 34], [60, st - 55], [95, st - 75], [114, st - 80], [131, st - 65], [175, st - 35], [225, st - 25], [262, st - 7]], theme.upper);
-  shoe.shade((x, y) => (y < st && y > st - 22 && x < 200 ? theme.upper2 : null));
-  for (let x = 60; x < 170; x++) {
-    const y = Math.round(st - 10 - (x - 60) * 0.38);
-    shoe.rect(x, y, 1, 6, theme.trim);
+  for (let y = -9; y <= 9; y++) {
+    for (let xx = -125; xx <= 125; xx++) {
+      const d = (xx / 125) ** 2 + (y / 9) ** 2;
+      if (d <= 1 && (1 - d) * 0.9 > bayer(xx + 150, y + 168)) c.set(150 + xx, 168 + y, '#1a122666');
+    }
   }
-  if (theme.plate) for (let x = 46; x < 266; x++) shoe.set(x, st + 12, PAL.lime);
-  for (let i = 0; i < 5; i++) shoe.rect(124 + i * 11, st - 66 + i * 7, 9, 3, theme.lace);
-  shoe.outline(PAL.ink);
-  shoe.outline(PAL.ink);
-  c.blit(shoe, 0, 0);
+  const { canvas, ground } = drawOnShoe(SHOE_BY_LEVEL[Number(key.slice(-1))], 262);
+  c.blit(canvas, Math.round((300 - canvas.w) / 2), 166 - ground);
   return c;
 }
 
@@ -782,33 +769,12 @@ function boltMarker() {
   return c;
 }
 
-const SHOE_STYLE = {
-  monster: { upper: '#8f7bff', sole: '#f6f7ff', trim: PAL.lime, soleH: 6 },
-  ultra: { upper: '#ff9f50', sole: '#e0d8c8', trim: '#3f6b55', soleH: 4, lugs: true },
-  boom: { upper: '#d4ff3a', sole: '#ffffff', trim: '#f6f7ff', soleH: 3, plate: true },
-};
-
-/** Kleiner Laufschuh (Seitenansicht) auf 32 × 32 Kunstpixeln */
-function smallShoe(style) {
-  const c = new Canvas(32, 32);
-  const st = 24 - style.soleH;
-  c.poly([[3, st], [28, st - 1], [30, st + 2], [29, 25], [5, 25], [3, st + 3]], style.sole);
-  if (style.lugs) for (let x = 5; x < 29; x += 4) c.rect(x, 25, 2, 2, PAL.ink);
-  c.poly([[4, st], [4, st - 6], [8, st - 10], [13, st - 12], [16, st - 9], [22, st - 5], [29, st - 1]], style.upper);
-  for (let x = 7; x < 19; x++) c.set(x, Math.round(st - 2 - (x - 7) * 0.45), style.trim);
-  if (style.plate) for (let x = 5; x < 29; x++) c.set(x, st + 1, PAL.lime);
-  c.rect(14, st - 10, 2, 1, '#ffffff');
-  c.rect(17, st - 8, 2, 1, '#ffffff');
-  c.outline(PAL.ink);
-  return c;
-}
-
 function shoeIcon(key) {
   const c = new Canvas(32, 32);
   c.circle(16, 16, 15, PAL.ink);
   c.circle(16, 16, 13, '#2a1d55');
-  const s = smallShoe(SHOE_STYLE[key.replace('icon_shoe_', '')]);
-  c.blit(s, 0, 2);
+  const { canvas } = drawOnShoe(key.replace('icon_shoe_', ''), 27, { detail: false, pad: 1 });
+  c.blit(canvas, Math.round((32 - canvas.w) / 2), Math.round((32 - canvas.h) / 2) + 1);
   return c;
 }
 

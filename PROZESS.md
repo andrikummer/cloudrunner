@@ -342,3 +342,30 @@ Laut Auftrag sollen die finalen Grafiken von mir stammen.
 - **Tests:** Neuer Test: Von jeder Federwolke ist die nächste Wolke mit Cloudmonster ohne Perfect erreichbar, ohne Cloudmonster nicht, auch nicht im Flow, mit Dash oder direkt von der Wolke davor. 89 Tests grün, Build läuft. Level 2 ist jetzt 732 m hoch, Level 3 728 m. Im Browser geprüft: Absprungtempo mit Cloudmonster 1230 px/s, mit Cloudultra und Cloudboom 580 px/s (normal 820), Hinweise und Grafik sichtbar.
 - **Abweichung vom Auftrag:** Neuer Wolkentyp, nicht im ursprünglichen Auftrag. Mein Wunsch.
 - **Offen:** Selbst spielen: Ist der Wechsel Eis zu Federwolke gut machbar? Zielzeit des Pace-Ghosts in Level 3 prüfen (das Level ist länger geworden). Eigene Grafik für die Federwolke möglich (`public/assets/final/cloud_spring_s/m/l.png`).
+
+## Sitzung 09.12.2026: Musik von Artlist, Level-Intro im Stil von On, Schuhe nach echten Modellen
+
+**Meine Anweisungen:** Vier Soundtracks, die ich bei Artlist ausgesucht und heruntergeladen habe, in die drei Level und das Titelbild einbauen, und in GDD und Prozessdokument ergänzen, dass die Musik von Artlist stammt. Die Seiten vor den Leveln stärker an On anpassen und drei echte Schuhe von On verwenden, die zu den Leveln passen.
+
+**Musik (Umsetzung Claude Code):**
+- Die WAV-Dateien lagen in `dist/assets/music`. Dieser Ordner wird bei jedem Build gelöscht, deshalb zuerst nach `assets-src/music/` kopiert (nicht in Git, je 50 bis 70 MB).
+- Zuordnung nach Pegel und Verlauf (gemessen, nicht gehört): Titelbild, Levelauswahl, Prolog und Finale nuer self, «Waves» (am ruhigsten); Level 1 Lance Conrad, «Orb»; Level 2 Nic M, «Its In My Head»; Level 3 NAEMS, «In Your Face», Instrumental (am lautesten und gleichmässigsten, passt zum Renntag).
+- Für das Web umgewandelt: Stille am Anfang und Ende gekürzt (nahtlose Schleife), Lautstärke auf etwa gleiches Niveau gebracht, als AAC (`.m4a`, 160 kbit/s) gespeichert, je 4 bis 5 MB. Dateien `public/assets/final/music_*.m4a`, `m4a` neu in `AUDIO_EXT`.
+- Die Level-Musik lädt erst vor dem jeweiligen Level (wie die Parallax-Ebenen) und wird danach wieder freigegeben. Sonst lägen alle vier Stücke entpackt im Speicher (je rund 90 MB).
+- Das Finale nutzt jetzt die Titelmusik, die berechnete Finalmusik ist entfernt. `AudioManager.music` startet nur, wenn der Track geladen ist.
+- Im Browser geprüft: Titelbild spielt «Waves», Level 2 lädt und spielt «Its In My Head», die Musik von Level 3 wird dabei freigegeben.
+
+**Schuhe (Umsetzung Claude Code):** Cloudmonster (Strasse), Cloudultra (Trail) und Cloudboom Strike (Wettkampf) sind bereits echte Modelle von On und passen zu den Leveln und Fähigkeiten. Deshalb habe ich die Namen behalten und die Grafiken nach den echten Merkmalen neu gezeichnet (`scripts/lib/onShoes.mjs`, ohne Logo): Cloudmonster mit sehr dicker Sohle und grossen, hohlen CloudTec-Elementen, Cloudultra mit Stollen, Zehenschutz und Schnellschnürung, Cloudboom Strike mit Strick-Schaft und Carbon-Speedboard. Gleiche Zeichnung für Infokarte, Prolog, Abschluss und die Schuh-Symbole im HUD. Beschreibungen in `de.shoes` nach den echten Modellen.
+
+**Level-Intro (Umsetzung Claude Code):** Neu aufgebaut wie eine Produktseite von On: links auf dem abgedunkelten Level-Hintergrund Level, Name, Ort, Stimmung und Neues (grosse Schrift, viel Luft, feine Linie), rechts eine helle Produktkarte mit freigestelltem Schuh, Kategorie, Name, Beschreibung, Fähigkeit im Spiel und einem schwarzen Start-Knopf. Farben in `gameConfig.ui.onCard`.
+
+**Dokumente:** GDD Kapitel 5 (Musik von Artlist mit Titeln). Prozessdokument: Kapitel 7 Audioquellen (Text und Tabelle mit allen vier Stücken, Lizenz über Artlist), «Wer hat was gemacht» und neue Log-Zeile 09.12.2026.
+
+**Tests:** 89 Tests grün, Build läuft.
+
+**Abweichung vom Auftrag:** Lizenzierte Musik statt eigener, berechneter Musik. Mein Wunsch.
+
+**Offen:**
+- Selbst anhören: Passt die Zuordnung der Stücke? Tauschen geht über die Dateinamen in `public/assets/final/`.
+- Lizenz bei Artlist für die Abgabe bestätigen.
+- Bildlegenden im Prozessdokument zu den neuen Schuhgrafiken und zum Intro ergänzen, falls gewünscht.
